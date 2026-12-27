@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المنهج العربي — فهم وحفظ بالطريقة الرايقة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', 'sans-serif'],
+            poetry: ['Amiri', 'serif'],
+          },
+          colors: {
+            bgDark: '#0d1117',
+            cardDark: '#161b22',
+            borderDark: '#262c36',
+            emeraldRule: '#10b981',
+            roseErr: '#f43f5e',
+            skyEx: '#38bdf8',
+            amberNote: '#f59e0b',
+            violetCond: '#a855f7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Cairo', system-ui, sans-serif; }
+    .poetry-font { font-family: 'Amiri', serif; line-height: 2.1; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 999px; }
+    .light ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+    /* Flashcard flip */
+    .perspective { perspective: 1000px; }
+    .flip-inner { transition: transform 0.55s; transform-style: preserve-3d; position: relative; }
+    .flip-inner.flipped { transform: rotateY(180deg); }
+    .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-back { transform: rotateY(180deg); }
+    /* Subtle glass bar */
+    .glass-dark { background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(12px); }
+    .glass-light { background: rgba(248, 250, 252, 0.88); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 dark:bg-[#0d1117] dark:text-[#e6edf3] transition-colors duration-200 min-h-screen">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 right-0 z-50 h-screen w-72 bg-white dark:bg-[#161b22] border-l border-slate-200 dark:border-[#262c36] flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <!-- Brand -->
+    <div class="p-5 border-b border-slate-200 dark:border-[#262c36] flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          منصة العربي الرايق
+        </h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">المنهج كامل • ألوان • قصر ذاكرة</p>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-[#21262d]" aria-label="إغلاق القائمة">✕</button>
+    </div>
+
+    <!-- Overall Progress -->
+    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-[#262c36] bg-slate-50/70 dark:bg-[#0d1117]/50">
+      <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+        <span class="text-slate-600 dark:text-slate-300">نسبة الإنجاز</span>
+        <span id="sidebarProgressText" class="text-emerald-600 dark:text-emerald-400">0%</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-[#262c36] overflow-hidden">
+        <div id="sidebarProgressBar" class="h-full bg-gradient-to-l from-emerald-500 to-sky-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+      <!-- Populated by JS -->
+    </nav>
+
+    <!-- Bottom Controls -->
+    <div class="p-3 border-t border-slate-200 dark:border-[#262c36] flex items-center justify-between gap-2">
+      <button onclick="toggleTheme()" id="themeBtn" class="flex-1 py-2 px-3 rounded-xl border border-slate-200 dark:border-[#262c36] text-xs font-semibold hover:bg-slate-100 dark:hover:bg-[#21262d] transition flex items-center justify-center gap-1.5">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">الوضع الفاتح</span>
+      </button>
+      <button onclick="resetProgress()" title="تصفير التقدم" class="py-2 px-3 rounded-xl border border-rose-500/30 text-rose-500 text-xs font-semibold hover:bg-rose-500/10 transition">تصفير</button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="lg:mr-72 min-h-screen flex flex-col">
+    <!-- Top Header + Color Legend -->
+    <header class="sticky top-0 z-30 glass-light dark:glass-dark border-b border-slate-200 dark:border-[#262c36]">
+      <div class="px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-[#262c36] hover:bg-slate-100 dark:hover:bg-[#21262d]" aria-label="فتح القائمة">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">الرئيسية — خريطة المنهج</h2>
+            <p id="pageSubtitle" class="text-xs text-slate-500 dark:text-slate-400">كل اللي محتاجه عشان تقفّل المادة بمتعة وتركيز</p>
+          </div>
+        </div>
+
+        <!-- Global Search -->
+        <div class="relative w-full sm:w-72">
+          <input id="globalSearch" type="text" placeholder="ابحث عن قاعدة، معنى، غلطة..." oninput="handleGlobalSearch(this.value)"
+            class="w-full py-2 pr-9 pl-3 rounded-xl text-sm bg-slate-100 dark:bg-[#161b22] border border-slate-200 dark:border-[#262c36] focus:outline-none focus:border-sky-500 dark:focus:border-sky-400 placeholder:text-slate-400" />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="m21 21-4.3-4.3"/></svg>
+          <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#262c36] rounded-xl shadow-2xl max-h-80 overflow-y-auto z-50 p-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Compact Color Legend Bar -->
+      <div class="px-4 lg:px-8 py-2 border-t border-slate-200/70 dark:border-[#262c36]/70 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold">
+        <span class="text-slate-500 dark:text-slate-400">مفتاح الألوان:</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span class="text-emerald-600 dark:text-emerald-400">قاعدة / صح / مرفوع</span></span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="text-rose-600 dark:text-rose-400">غلط / استثناء / ملغي / قمع</span></span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span><span class="text-sky-600 dark:text-sky-400">مثال / اسم / فني</span></span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-amber-600 dark:text-amber-400">تركة / فعل / معاني</span></span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span><span class="text-violet-600 dark:text-violet-400">إعراب وشروط / حرف / أبعاد</span></span>
+      </div>
+    </header>
+
+    <!-- Dynamic View Container -->
+    <main id="appMain" class="flex-1 px-4 lg:px-8 py-6 max-w-6xl w-full mx-auto">
+      <!-- Rendered by JS -->
+    </main>
+  </div>
+
+<script>
+// ==================== DATA: COMPLETE CURRICULUM ====================
+
+const NAV_ITEMS = [
+  { group: 'عام', items: [
+    { id: 'home', title: 'الرئيسية وخريطة المنهج', badge: 'ابدأ' },
+    { id: 'palace', title: 'قصر الذاكرة التفاعلي', badge: 'أماكن' },
+  ]},
+  { group: 'قسم النحو واللغة (10 دروس)', items: [
+    { id: 'g1', title: '1. أقسام الكلمة وعلاماتها' },
+    { id: 'g2', title: '2. علامات الترقيم (10)' },
+    { id: 'g3', title: '3. قاعدة كتابة الهمزة' },
+    { id: 'g4', title: '4. أسلوب التوكيد' },
+    { id: 'g5', title: '5. المثنى والملحق به' },
+    { id: 'g6', title: '6. جمع المذكر السالم وملحقاته' },
+    { id: 'g7', title: '7. جمع المؤنث السالم وملحقاته' },
+    { id: 'g8', title: '8. الألف اللينة المتطرفة' },
+    { id: 'g9', title: '9. التاء + وصل الكلمات' },
+    { id: 'g10', title: '10. أخطاء لغوية وتصويبها', badge: 'ملغي محدد' },
+  ]},
+  { group: 'الأدب والنصوص', items: [
+    { id: 'story', title: 'قصة: النمور في اليوم العاشر' },
+    { id: 'poem', title: 'قصيدة: الأم المرضعة' },
+  ]},
+  { group: 'المراجعة والاختبار', items: [
+    { id: 'flashcards', title: 'الكروت السريعة (Flashcards)' },
+    { id: 'quiz', title: 'بنك الأسئلة التفاعلي', badge: '35+ سؤال' },
+  ]}
+];
+
+const TRACKABLE_IDS = ['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','story','poem'];
+
+const PALACE_ROOMS = [
+  { id: 'g1', num: 1, place: 'بوابة العمارة', title: 'أقسام الكلمة وعلاماتها', color: 'sky', link: 'أول ما تدخل من البوابة بتفرز اللي داخل: اسم (ليه يافطة واسم عيلة)، فعل (حركة وزمن)، حرف (وصلة سلك ملهاش معنى لوحدها).' },
+  { id: 'g2', num: 2, place: 'إشارات الممرات', title: 'علامات الترقيم', color: 'amber', link: 'الممر فيه إشارات مرور: النقطة وقوف تام، الفصلة تهدّي، الفصلة المنقوطة وقوف عشان تشوف السبب، التعجب إنذار!' },
+  { id: 'g3', num: 3, place: 'سلم الأدوار', title: 'قاعدة كتابة الهمزة', color: 'emerald', link: 'السلم فيه 4 أدوار من الأقوى للأضعف: الدور الرابع (الكسرة/الياء)، التالت (الضمة/الواو)، التاني (الفتحة/الألف)، الأرضي (السكون/السطر).' },
+  { id: 'g4', num: 4, place: 'مرايات الصالة', title: 'أسلوب التوكيد', color: 'violet', link: 'بتقف قدام المراية تشوف نفسك وعينك مكررة مرتين (لفظي)، أو تأكد إنك أنت فعلاً (نفسه، عينه، كله، جميعه، كلا، كلتا).' },
+  { id: 'g5', num: 5, place: 'أوضة التوأم', title: 'المثنى والملحق به', color: 'sky', link: 'سريرين شبه بعض بالظبط: الألف فوق لما يترفعوا، والياء تحت في النصب والجر. وعلى الكومودينو: اثنان، اثنتان، كلا، كلتا.' },
+  { id: 'g6', num: 6, place: 'قاعة الرجالة (الديوان)', title: 'جمع المذكر السالم وملحقاته', color: 'emerald', link: 'كل الرجالة لابسين كابات واو ونون (رفع) أو ياء ونون (نصب وجر)، وفي ركن الضيوف الـ 8 ملحقات (العقود، أهلون، أولو، عالمون، عليون، أرضون، السنون، بنون).' },
+  { id: 'g7', num: 7, place: 'أوضة السيدات', title: 'جمع المؤنث السالم وملحقاته', color: 'violet', link: 'ممنوع الفتحة تدخل الأوضة دي! الضمة فوق في الرفع، والكسرة ماسكة النصب والجر. واليافطة مكتوب عليها: أولات، عرفات، زينات، عطيات.' },
+  { id: 'g8', num: 8, place: 'آخر الشباك / البلكونة', title: 'الألف اللينة المتطرفة', color: 'amber', link: 'آخر حتة في الشقة بتبص على الشارع: لو أصلها واو واقفة (دعا)، لو أصلها ياء نايمة (رمى). ورابعة فأكثر بتنام (مصطفى) إلا قبلها ياء (هدايا) ويحيى استثناء.' },
+  { id: 'g9', num: 9, place: 'باب الخروج والربط', title: 'التاء في آخر الكلمة + وصل الكلمات', color: 'sky', link: 'قبل ما تخرج: المفتوحة ثابته (بنت)، المربوطة بتتلون (تاء/هاء)، والهاء دايما هاء. ومسامير الربط (حينئذ، حبذا، ممن، إنما، بينما).' },
+  { id: 'g10', num: 10, place: 'غرفة المراقبة والتصحيح', title: 'أخطاء لغوية وتصويبها', color: 'rose', link: 'كاميرات بتلقط الغلط بالأحمر وتصلحه بالأخضر. والكراسي أرقام (3، 13، 20، 21، 24) محطوط عليها يافطة حمراء: ملغي من الامتحان!' },
+];
+
+const COMMON_MISTAKES = [
+  { num: 1, wrong: 'هذا بئر عميق', right: 'هذه بئر عميقة', reason: 'كلمة "بئر" مؤنثة معنى وإن كانت مذكرة لفظاً (زي أرنب، ضبع، كأس، طريق)، وتُجمع على آبار وأبؤر وتُصغّر على بؤيرة.' },
+  { num: 2, wrong: 'نجح كافة الطلاب في الامتحان', right: 'نجح الطلاب كافةً في الامتحان', reason: '"كافة" بتتعرب حال دائماً، ومينفعش تيجي مضافة ولا تدخل عليها (ال)، زيها: قاطبة، طراً، جميعاً.' },
+  { num: 4, wrong: 'وُلد فلان في مُحرّم', right: 'وُلد فلان في المُحرّم (أو في شهر المحرم)', reason: 'شهر المحرم الوحيد في الشهور الهجرية اللي ورد في المعجم دخول (ال) عليه دون باقي الشهور.' },
+  { num: 5, wrong: 'وُلد فلان في ربيع الثاني', right: 'وُلد فلان في شهر ربيع الآخر', reason: 'الربيع شهرين بس (الأول والآخر) مفيش ثالث، وبنضيف كلمة "شهر" عشان نفرّقه عن فصل الربيع.' },
+  { num: 6, wrong: 'تخرّج فلان من جامعة عين شمس', right: 'تخرّج فلان في جامعة عين شمس', reason: '"تخرج في" معناها اتعلم وتدرّب جواها، إنما "تخرج من" معناها خرج وانفصل عنها.' },
+  { num: 7, wrong: 'تردّد فلان على المكتبة', right: 'تردّد فلان إلى المكتبة', reason: 'الفعل "تردد" بمعنى راح ورجع مرة بعد أخرى بيتعدى بـ "إلى" مش "على".' },
+  { num: 8, wrong: 'أُعلنت خُطبة فلان (بضم الخاء)', right: 'أُعلنت خِطبة فلان (بكسر الخاء)', reason: 'الخِطبة بالكسر هي طلب الزواج، أما الخُطبة بالضم فهي اللي بتتقال من فوق المنبر.' },
+  { num: 9, wrong: 'فلان نفذ صبره (بالذال)', right: 'فلان نفد صبره (بالدال)', reason: 'نفد بالدال معناها خلص وفني، أما نفذ بالذال معناها اخترق وجاوز (زي نفذ السهم).' },
+  { num: 10, wrong: 'استلمتُ راتبي من الصراف', right: 'تسلّمتُ راتبي من الصراف', reason: 'تسلّم معناها أخذ وقبض، أما استلم فمعناها لمس (زي استلم الحاج الحجر الأسود).' },
+  { num: 11, wrong: 'أعطني نبْذة (بفتح النون)', right: 'أعطني نُبذة (بضم النون) أو نبذاً', reason: 'نُبذة بالضم معناها فكرة أو جزء يسير، أما بالفتح فمعناها الناحية.' },
+  { num: 12, wrong: 'أنشب الأسد أظافره', right: 'أنشب الأسد أظفاره', reason: 'جمع ظُفر الصحيح هو أظفار (وأظفور وأظافير)، وده اللي ورد في الشعر العربي الفصيح.' },
+  { num: 14, wrong: 'أضاع فلان هَويته (بفتح الهاء)', right: 'أضاع فلان هُويته (بضم الهاء)', reason: 'الهُوية بالضم منسوبة للضمير "هو" (حقيقة الشخص)، أما الهَوية بالفتح فهي البئر العميقة.' },
+  { num: 15, wrong: 'أخبار الوَفيّات (بتشديد الياء)', right: 'أخبار الوَفيات (بفتح الياء دون تشديد)', reason: 'جمع وفاة هو وفيات من غير شدة على الياء.' },
+  { num: 16, wrong: 'هذه امرأة معطاءة', right: 'هذه امرأة معطاء', reason: 'صيغة "مفعال" (زي معطاء) بيستوي فيها المذكر والمؤنث ومش بتاخد تاء مربوطة.' },
+  { num: 17, wrong: 'لا أكذب قط / لم أكذب أبداً', right: 'ما كذبتُ قطُ / لن أكذب أبداً', reason: '"قطُ" للزمن الماضي المنفي بس، و"أبداً" للزمن المستقبل المنفي بس.' },
+  { num: 18, wrong: 'أما المجتهد ناجح', right: 'أما المجتهد فناجح', reason: '"أما" حرف شرط وتفصيل وتوكيد لازم جوابه يقترن بالفاء (زي: فأما اليتيم فلا تقهر).' },
+  { num: 19, wrong: 'رجل مُعمِّر (بكسر الميم)', right: 'رجل مُعمَّر (بفتح الميم)', reason: 'المُعمِّر بالكسر هو الله سبحانه وتعالى، أما المُعمَّر بالفتح (اسم مفعول) فهو الشخص اللي عاش طويلاً.' },
+  { num: 23, wrong: 'أعطيت لفلان / أعطيت لعلي ثوباً', right: 'أعطيت فلاناً / أعطيت علياً ثوباً', reason: 'الفعل "أعطى" بينصب مفعولين مباشرة من غير حرف الجر اللام.' },
+  { num: 25, wrong: 'رزق الله فلاناً بمولود', right: 'رزق الله فلاناً مولوداً', reason: 'الفعل "رزق" بيتعدى لمفعوليه مباشرة من غير حرف الجر الباء.' },
+  { num: 26, wrong: 'كلما قرأ الطالب، كلما اتسعت مداركه', right: 'كلما قرأ الطالب اتسعت مداركه', reason: '"كلما" لا تتكرر في نفس الجملة، بتيجي مرة واحدة في الأول ولازم فعليها يكونوا ماضيين.' },
+  { num: 27, wrong: 'ينبغي على كل طالب أن يجتهد', right: 'ينبغي لكل طالب أن يجتهد', reason: 'الفعل "ينبغي" بيتعدى بحرف الجر "اللام" مش "على" (وممكن من غير لام لو جه بعده مصدر مؤول).' },
+  { num: 28, wrong: 'جمع كُفء: أكِفّاء (بكسر الكاف وتشديد الفاء)', right: 'جمع كُفء: أكفاء (بفتح الهمزة وسكون الكاف)', reason: 'أكِفّاء بالكسر والتشديد هي جمع "كفيف" (الأعمى)، أما أكفاء فهي جمع "كُفء" (القادر/المساوي).' },
+];
+
+const STORY_DAYS = [
+  { day: 1, title: 'بداية القفص والتحدي', quote: 'لا أحد يأمر النمور — الرأس المرفوع لا يشبع معدة جائعة', event: 'النمر لسه جديد في القفص وفاكر نفسه في الغابة. المروّض بيشرح لتلاميذه إن "معدة الخصم هي الهدف الأول". النمر رفض الأوامر ورفض الأكل، فالمروّض سابه يجوع.', loss: 'خسر حرية الغابة، بس لسه محتفظ بكبريائه الكامل.' },
+  { day: 2, title: 'أول تنازل (الاعتراف)', quote: 'أنا جائع — ها هو ذا قد سقط في فخ لن ينجو منه', event: 'الجوع وجع النمر. المروّض طلب منه كلمة واحدة بس: "اعترف إنك جائع". النمر قالها وأخد لحم كتير.', loss: 'خسر أول جزء من كبريائه وبدأ يربط الأكل بطاعة المروّض.' },
+  { day: 3, title: 'أول أمر شكلي (الوقوف)', quote: 'قف! — سيصبح بعد أيام نمراً من ورق', event: 'المروّض قاله: لما أقولك "قف" تقف. النمر استسهل الطلب وقال ده تافه، فوقف فوراً وأكل بنهم.', loss: 'خسر استقلالية قراره وبدأ يستسهل التنازلات الصغيرة.' },
+  { day: 4, title: 'الإذلال الأول (مواء القطط)', quote: 'قلّد مواء القطط! — هل تعدّ الزمجرة مواءً؟', event: 'النمر نفسه بقى يطلب الأمر عشان ياكل! المروّض طلب منه يقلّد صوت قطة. النمر حاول بس زمجرته خربت الصوت، فالمروّض سابه يجوع ويتدرب لبكرة.', loss: 'بدأ يتعود على تلقي الأوامر، واتجرحت هيبته كنمر.' },
+  { day: 5, title: 'نجاح في الإهانة', quote: 'عظيم أنت.. تموء كقط في شباط!', event: 'النمر قلّد صوت القطة بنجاح تام، والمروّض صفقله ورَمى له قطعة لحم طازجة كبيرة.', loss: 'خسر صوته الحقيقي (الزمجرة) وباع كرامته قصاد حتة لحم.' },
+  { day: 6, title: 'صدمة الطلب الأكبر (الحمار)', quote: 'قلّد نهيق الحمار! — سأموت ولن أنفذ طلبك', event: 'النمر جري يقلد القطة من غير ما يُطلب منه! المروّض اتجاهل ده وطلب منه ينهق كحمار. النمر اترفض وثار، فالمروّض مشي وسابه.', loss: 'مقاومته بقت لحظية وضعيفة جداً.' },
+  { day: 7, title: 'الانهيار التام', quote: 'نهيقك ليس ناجحاً، لكني سأعطيك اللحم إشفاقاً عليك', event: 'النمر حاول يفتكر الغابة مقدرش. غمّض عينه ونهق! المروّض إداله لحم كأنه بيشحته شفقة.', loss: 'فقد ذاكرة الغابة (الحرية) تماماً وبقى يقبل الإهانة.' },
+  { day: 8, title: 'النفاق والتصفيق الأعمى', quote: 'أنا لا أحب النفاق والمنافقين، ستحرم اليوم من الطعام عقاباً لك', event: 'المروّض ألقى خطبة سياسية جوفاء وطلب التصفيق. النمر قال مفهمتش، وبعدين اضطر ينافق ويصفق. المروّض عاقبه بحرمانه من الأكل!', loss: 'خسر عقله وكرامته، واتعلم إن السلطة بتعاقبه حتى لو نفّذ أمرها (سخرية ومفارقة).' },
+  { day: 9, title: 'تغيير الطبيعة (أكل الحشائش)', quote: 'منذ اليوم لن تأكل سوى الحشائش', event: 'المروّض رمى للنمر حشائش. النمر اشمئز في الأول لأنه من آكلي اللحوم، بس مع الجوع رجع وبدأ يستسيغ طعمها شوية بشوية.', loss: 'فقد هويته البيولوجية والفكرية الأصلية وبقى كائن تاني خالص.' },
+  { day: 10, title: 'النهاية الصادمة (التحول)', quote: 'فصار النمر مواطناً، والقفص مدينة', event: 'اختفى المروّض والتلاميذ والنمر والقفص. اتحولت الحكاية من نمر واحد لمجتمع كامل خاضع.', loss: 'القفص بقى هو المدينة كلها، والخضوع بقى هو الوضع الطبيعي!' },
+];
+
+const STORY_SYMBOLS = [
+  { sym: 'النمر', meaning: 'الإنسان الحر أو الشعب القوي الذي يفقد حريته وكرامته بالتدريج.' },
+  { sym: 'المروّض', meaning: 'السلطة المستبدة أو الحاكم القمعي الذي يستخدم التدرج والتلاعب النفسي.' },
+  { sym: 'التلاميذ', meaning: 'الذين يتعلمون أساليب القمع ويعيدون إنتاجها + تواطؤ المجتمع مع الظلم.' },
+  { sym: 'الطعام', meaning: 'الحاجة الأساسية ووسيلة الضغط والسيطرة.' },
+  { sym: 'الجوع', meaning: 'الحرمان الذي يُضعف المقاومة ويدفع الإنسان للتنازل عن مبادئه.' },
+  { sym: 'تقليد أصوات الحيوانات', meaning: 'الإذلال والتنازل التدريجي عن الكرامة والهوية.' },
+  { sym: 'التصفيق للخطبة', meaning: 'التملق والنفاق والطاعة الشكلية دون قناعة.' },
+  { sym: 'القفص / المدينة', meaning: 'القفص = السجن والقمع. المدينة = المجتمع الكبير الخاضع للقيود والخوف.' },
+];
+
+const POEM_VOCAB = [
+  { w: 'الإملاق', m: 'شدة الفقر' }, { w: 'أضناها', m: 'أتعبها' },
+  { w: 'رثة', m: 'بالية وممزقة' }, { w: 'اصطكت', m: 'اهتزت وارتعدت من البرد' },
+  { w: 'الورس', m: 'نبات لونه أصفر' }, { w: 'كنه', m: 'سر وحقيقة' },
+  { w: 'محياها', m: 'وجهها' }, { w: 'ملحفتي', m: 'ردائي الخارجي' },
+  { w: 'أهدام', m: 'ملابس' }, { w: 'أجهشت', m: 'تهيأت للبكاء' },
+  { w: 'تربيب', m: 'تربية' }, { w: 'راجفة', m: 'مرتعشة خائفة' },
+  { w: 'طرّ', m: 'جميعاً' }, { w: 'فلوات', m: 'جمع فلاة (صحراء)' },
+  { w: 'جوانح', m: 'داخل الصدر' }, { w: 'قالة', m: 'القول المنتشر بين الناس خيراً أو شراً' },
+  { w: 'الأنام', m: 'الناس' }, { w: 'أوصاب', m: 'المرض والتعب' },
+  { w: 'ينقد', m: 'ينشق' }, { w: 'فحوى', m: 'مضمون أو معنى ما يُقصد' },
+];
+
+const POEM_STANZAS = [
+  {
+    verses: [
+      ['لَقِيتُها لَيْتَنِي ما كُنْتُ أَلْقاها', 'تَمْشِي وَقَدْ أَثْقَلَ الإِمْلاقُ مَمْشاها'],
+      ['أَثْوابُها رَثَّةٌ والرِّجْلُ حافِيَةٌ', 'والدَّمْعُ تَذْرِفُهُ في الخَدِّ عَيْناها'],
+      ['بَكَتْ مِنَ الفَقْرِ فاحْمَرَّتْ مَدامِعُها', 'واصْفَرَّ كالوَرْسِ مِنْ جُوعٍ مُحَيّاها'],
+      ['المَوْتُ أَفْجَعَها والفَقْرُ أَوْجَعَها', 'والهَمُّ أَنْحَلَها والغَمُّ أَضْناها'],
+      ['فَمَنْظَرُ الحُزْنِ مَشْهُودٌ بِمَنْظَرِها', 'والبُؤْسُ مَرْآهُ مَقْرُونٌ بِمَرْآها'],
+    ],
+    exp: 'الشاعر بيتفاجئ بلقاء الست دي وبيتمنى لو ما شافهاش من كتر الوجع. مشيتها تقيلة من الفقر، هدومها مقطعة وحافية ودموعها نازلة، عينيها احمرت من العياط ووشها اصفرّ من الجوع. وبيعدد مصايبها بإيقاع موجع: موت زوجها فجعها، الفقر وجعها، الهم نحّف جسمها، والغم هدّ حيلها.'
+  },
+  {
+    verses: [
+      ['وَمَزَّقَ الدَّهْرُ وَيْلَ الدَّهْرِ مِئْزَرَها', 'حَتَّى بَدا مِنْ شُقُوقِ الثَّوْبِ جَنْباها'],
+      ['حَتَّى غَدا جِسْمُها بالبَرْدِ مُرْتَجِفاً', 'كالغُصْنِ في الرِّيحِ واصْطَكَّتْ ثَناياها'],
+      ['تَمْشِي وَتَحْمِلُ باليُسْرى وَلِيدَتَها', 'حَمْلاً على الصَّدْرِ مَدْعُوماً بِيُمْناها'],
+      ['تَقُولُ: يا رَبِّ لا تَتْرُكْ بِلا لَبَنٍ', 'هَذِي الرَّضِيعَةَ وارْحَمْنِي وَإِيّاها'],
+      ['ما تَصْنَعُ الأُمُّ في تَرْبِيبِ طِفْلَتِها', 'إِنْ مَسَّها الضُّرُّ حَتَّى جَفَّ ثَدْياها؟'],
+    ],
+    exp: 'الزمن مزّق هدومها لدرجة إن جنابها بانت من شقوق التوب، وجسمها بيرتجف من الساقعة زي غصن في وش الريح وأسنانها بتخبط في بعض. ورغم ده شايلة بنتها الرضيعة بكل حنان وبتناجي ربنا إن ما يسيبهاش من غير لبن. والرصافي بيسأل بتعجب موجوع: الأم تعمل إيه لو الضرر وصل إنها ما تلاقيش لبن لبنتها؟'
+  },
+  {
+    verses: [
+      ['يا رَبِّ ما حِيلَتِي فِيهَا وَقَدْ ذَبُلَتْ', 'كَزَهْرَةِ الرَّوْضِ فَقْدُ الغَيْثِ أَظْماها'],
+      ['يَكادُ يَنْقَدُّ قَلْبِي حِينَ أَنْظُرُها', 'تَبْكِي وَتَفْتَحُ لِي مِنْ جُوعِها فاها'],
+      ['وَيْحَ ابْنَتِي إِنَّ رَيْبَ الدَّهْرِ رَوَّعَها', 'بالفَقْرِ واليُتْمِ، آهاً مِنْهُما آها'],
+      ['كانَتْ مُصِيبَتُها بالفَقْرِ واحِدَةً', 'وَمَوْتُ والِدِها باليُتْمِ ثَنّاها'],
+    ],
+    exp: 'بيشبه الطفلة بزهرة دبلانة عطشانة للمطر. قلبه بيتشق لما يشوفها بتعيط وتفتح بؤها من الجوع. وبيقول "ابنتي" كأنه أبوها من كتر التعاطف الإنساني. البنت اتجمعت عليها مصيبتين: الفقر الأول وبعده اليتم.'
+  },
+  {
+    verses: [
+      ['هَذا الَّذِي في طَرِيقِي كُنْتُ أَسْمَعُهُ', 'مِنْها فَأَثَّرَ في نَفْسِي وَأَشْجاها'],
+      ['حَتَّى دَنَوْتُ إِلَيْها وَهْيَ ماشِيَةٌ', 'وَأَدْمُعِي أَوْسَعَتْ في الخَدِّ مَجْراها'],
+      ['وَقُلْتُ: يا أُخْتُ مَهْلاً إِنَّنِي رَجُلٌ', 'أُشارِكُ النّاسَ طُرّاً في بَلاياها'],
+      ['سَمِعْتُ يا أُخْتُ شَكْوى تَهْمِسِينَ بِها', 'في قالَةٍ أَوْجَعَتْ قَلْبِي بِفَحْواها'],
+      ['هَلْ تَسْمَحُ الأُخْتُ لِي أَنِّي أُشاطِرُها', 'ما في يَدِي الآنَ أَسْتَرْضِي بِهِ اللَّهَ'],
+      ['ثُمَّ اجْتَنَيْتُ لَها مِنْ جَيْبِ مِلْحَفَتِي', 'دَراهِماً كُنْتُ أَسْتَبْقِي بَقاياها'],
+    ],
+    exp: 'الشاعر ما اكتفاش بالفرجة والزعل، لأ.. قرب منها ودموعه نازلة وقالها بكل أدب "يا أخت" عشان يحفظ كرامتها، واستأذنها يشاركها اللي في جيبه ابتغاء مرضاة الله، وطلّع لها من هدومه الخارجية الفلوس اللي كان شايلها لضروريات حياته.'
+  },
+  {
+    verses: [
+      ['فَأَرْسَلَتْ نَظْرَةً رَعْشاءَ راجِفَةً', 'تَرْمِي السِّهامَ وَقَلْبِي مِنْ رَماياها'],
+      ['وَأَخْرَجَتْ زَفَراتٍ مِنْ جَوانِحِها', 'كالنّارِ تَصْعَدُ مِنْ أَعْماقِ أَحْشاها'],
+      ['وَأَجْهَشَتْ ثُمَّ قالَتْ وَهْيَ باكِيَةٌ:', 'واهاً لِمِثْلِكَ مِنْ ذِي رِقَّةٍ واها'],
+      ['لَوْ عَمَّ في النّاسِ حِسٌّ مِثْلُ حِسِّكَ لِي', 'ما تاهَ في فَلَواتِ الفَقْرِ مَنْ تاها'],
+      ['أَوْ كانَ في النّاسِ إِنْصافٌ وَمَرْحَمَةٌ', 'لَمْ تَشْكُ أَرْمَلَةٌ ضَنْكاً بِدُنْياها'],
+      ['هَذِي حِكايَةُ حالٍ جِئْتُ أَذْكُرُها', 'وَلَيْسَ يَخْفى على الأَحْرارِ فَحْواها'],
+      ['أَوْلى الأَنامِ بِعَطْفِ النّاسِ أَرْمَلَةٌ', 'وَأَشْرَفُ النّاسِ مَنْ بالمالِ واساها'],
+    ],
+    exp: 'الأم بصت له نظرة مرتعشة أثرت في قلبه، وتنهدت زفرات سخنة زي النار وعيطت وقالت له: يا سلام على رقتك، لو الناس كلها عندها نفس إحساسك مفيش فقير هيتوه ومفيش أرملة هتشتكي. وبيختم الشاعر إن دي مش مجرد قصة، دي رسالة واضحة للأحرار: أولى الناس بالعطف الأرملة، وأشرف الناس اللي بيساعدها بماله.'
+  }
+];
+
+const FLASHCARD_DECKS = {
+  vocab: POEM_VOCAB.map(v => ({ front: v.w, back: v.m, tag: 'معنى — الأم المرضعة', color: 'amber' })),
+  dimensions: [
+    { front: 'البعد الفني للقصيدة', back: 'تصوير حي حسي نابض بالحركة (دموع، اصطكاك أسنان، ارتجاف كالغصن)، ومزيج بين بنية القصيدة العمودية الكلاسيكية والتجديد الواقعي في المضمون.', tag: 'أبعاد القصيدة', color: 'sky' },
+    { front: 'البعد الإنساني للقصيدة', back: 'تماهي الشاعر مع المعاناة حتى يذوب فيها، فلم يقف متفرجاً بل خاطب الطفلة بـ "ابنتي" مجسداً الأبوة الإنسانية العامة والتضامن الصادق.', tag: 'أبعاد القصيدة', color: 'violet' },
+    { front: 'البعد الاجتماعي للقصيدة', back: 'مرآة لواقع مؤلم تفضح غياب التكافل الاجتماعي وعجز المجتمع عن رعاية الأرامل والأيتام، ودعوة صريحة لإصلاح أخلاقي وإيقاظ الضمير الجمعي.', tag: 'أبعاد القصيدة', color: 'emerald' },
+    { front: 'البعد التاريخي للقصيدة', back: 'وثيقة للتحول الكبير في الشعر العربي مطلع القرن العشرين بالعراق (الفقر والتفاوت الطبقي)، حين انتقل الشعر من المديح واللهو إلى الشعر الاجتماعي الملتزم.', tag: 'أبعاد القصيدة', color: 'amber' },
+  ],
+  symbols: STORY_SYMBOLS.map(s => ({ front: s.sym, back: s.meaning, tag: 'رمز — النمور في اليوم العاشر', color: 'rose' })),
+  attachments: [
+    { front: 'ملحقات المثنى (4)', back: 'اثنان، اثنتان (يعربان حسب موقعهما)، كلا، كلتا (مع الضمير = توكيد معنوي وملحق بالمثنى؛ مع الاسم الظاهر = حركات مقدرة).', tag: 'ملحقات النحو', color: 'sky' },
+    { front: 'ملحقات جمع المذكر السالم (8)', back: 'ألفاظ العقود (20-90)، أهلون، أولو، عالمون، عليون، أرضون، السنون، بنون.', tag: 'ملحقات النحو', color: 'emerald' },
+    { front: 'ملحقات جمع المؤنث السالم', back: 'أولات (ذوات) + ما سُمي به من أسماء أشخاص أو أماكن (عرفات، عطيات، زينات، سعادات، عزات، أذرعات).', tag: 'ملحقات النحو', color: 'violet' },
+  ],
+  mistakes: COMMON_MISTAKES.slice(0, 12).map(m => ({ front: `غلط: ${m.wrong}`, back: `الصح: ${m.right}\nالسبب: ${m.reason}`, tag: 'أخطاء لغوية (مقرر)', color: 'rose' }))
+};
+
+const QUIZ_QUESTIONS = [
+  // النحو 1
+  { cat: 'نحو', q: 'ما العلامة التي تدل على اسمية كلمة "الجامعة" في: ذهبتُ إلى جامعةِ القاهرةِ؟', opts: ['الجر بحرف الجر', 'التنوين', 'النداء', 'التصغير'], a: 0, exp: 'سبقت بحرف الجر "إلى" فهي مجرورة بحرف الجر، والجر من علامات الاسم.' },
+  { cat: 'نحو', q: 'أيٌّ من الحروف الآتية يُعد من الحروف الخماسية؟', opts: ['لولا', 'سوف', 'إنما', 'لن'], a: 2, exp: 'الحروف الخماسية في المنهج هما: إنما، أنما.' },
+  { cat: 'نحو', q: 'تاء الفاعل تكون مضمومة في جميع الحالات الآتية ما عدا:', opts: ['للمتكلم (قلتُ)', 'لجماعة الذكور (قلتم)', 'للمخاطب المؤنث (قلتِ)', 'للمثنى (قلتما)'], a: 2, exp: 'تاء الفاعل للمخاطب المؤنث مكسورة (قلتِ)، أما قلتُ وقلتم وقلتنّ وقلتما فمضمومة.' },
+  // النحو 2
+  { cat: 'نحو', q: 'تُوضع الفصلة المنقوطة (؛) بين جملتين عندما تكون:', opts: ['الجملتان متضادتان', 'إحدى الجملتين سبباً للأخرى', 'نهاية الكلام التام', 'بعد الفعل قال'], a: 1, exp: 'الفصلة المنقوطة علامة وقف وسط توضع بين جملتين إحداهما سبب أو نتيجة للأخرى.' },
+  { cat: 'نحو', q: 'في قولنا: الصادق -ولو كان فقيراً- يثق الناس به، استخدمنا الشرطتين من أجل:', opts: ['التعجب', 'الحوار', 'الجملة المعترضة', 'الحذف'], a: 2, exp: 'الشرطتان توضعان في بداية ونهاية الجملة المعترضة.' },
+  // النحو 3
+  { cat: 'نحو', q: 'أقوى الحركات في اللغة العربية عند كتابة الهمزة المتوسطة هي:', opts: ['الفتحة', 'الضمة', 'الكسرة', 'السكون'], a: 2, exp: 'ترتيب القوة: الكسرة (ياء) > الضمة (واو) > الفتحة (ألف) > السكون (سطر).' },
+  { cat: 'نحو', q: 'سبب كتابة الهمزة في كلمة "سُؤال" على الواو هو:', opts: ['لأن الفتحة أقوى من الضمة', 'لأن الضمة أقوى من الفتحة', 'لأن ما قبلها ساكن', 'لأنها متطرفة'], a: 1, exp: 'الهمزة مفتوحة وما قبلها مضموم، والضمة أقوى من الفتحة فيناسبها الواو.' },
+  { cat: 'نحو', q: 'عند تنوين كلمة "جزء" بالنصب تكتب:', opts: ['جزءاً', 'جزئاً', 'جزءً', 'جزأً'], a: 0, exp: 'الحرف قبل الهمزة (الزاي) لا يتصل بما بعده، فتبقى على السطر وتزاد ألف التنوين: جزءاً.' },
+  // النحو 4
+  { cat: 'نحو', q: 'في جملة "جاءت كلتا البنتين"، إعراب كلمة "كلتا" هو:', opts: ['توكيد معنوي مرفوع بالألف', 'فاعل مرفوع بالضمة المقدرة', 'فاعل مرفوع بالألف', 'مضاف إليه مجرور'], a: 1, exp: 'كلا وكلتا إذا أضيفتا إلى اسم ظاهر تعربان بحركات مقدرة كالاسم المقصور ولا تعربان توكيداً.' },
+  { cat: 'نحو', q: 'لفظ التوكيد المعنوي الذي لا يتصل به ضمير هو:', opts: ['نفس', 'كلا', 'أجمع', 'جميع'], a: 2, exp: '"أجمع" وفروعها (جمعاء، أجمعون، جمع) لا يتصل بها ضمير.' },
+  // النحو 5
+  { cat: 'نحو', q: 'تثنية الاسم المقصور "مستشفى" هي:', opts: ['مستشفان', 'مستشفيان', 'مستشفوان', 'مستشفينات'], a: 1, exp: 'الألف الرابعة فأكثر في الاسم المقصور تقلب ياء دائماً بغض النظر عن أصلها.' },
+  { cat: 'نحو', q: 'عند تثنية الاسم المنقوص "قاضٍ" في حالة الرفع نقول:', opts: ['قاضان', 'قاضيان', 'قاضيين', 'قاضون'], a: 1, exp: 'تُرد الياء المحذوفة أولاً ثم تضاف علامة التثنية (الألف والنون رفعاً): قاضيان.' },
+  // النحو 6
+  { cat: 'نحو', q: 'أيٌّ مما يلي ليس من ملحقات جمع المذكر السالم؟', opts: ['ألفاظ العقود', 'أولو', 'معلمون', 'السنون'], a: 2, exp: '"معلمون" جمع مذكر سالم حقيقي مستوفٍ للشروط، وليس ملحقاً.' },
+  { cat: 'نحو', q: 'جمع المقصور "مصطفى" جمع مذكر سالماً في حالة الرفع هو:', opts: ['مصطفون', 'مصطفيون', 'مصطفوون', 'مصطفين'], a: 0, exp: 'تحذف الألف ويبقى ما قبل الواو مفتوحاً دليلاً عليها: مُصطفَوْن.' },
+  // النحو 7
+  { cat: 'نحو', q: 'علامة نصب جمع المؤنث السالم هي:', opts: ['الفتحة الظاهرة', 'الياء', 'الكسرة نيابة عن الفتحة', 'الألف'], a: 2, exp: 'جمع المؤنث السالم يُرفع بالضمة ويُنصب ويُجر بالكسرة.' },
+  { cat: 'نحو', q: 'أيٌّ مما يلي يُعد ملحقاً بجمع المؤنث السالم؟', opts: ['فاطمات', 'أولات', 'معلمات', 'شجرات'], a: 1, exp: 'أولات (بمعنى صاحبات) وما سمي به (مثل عرفات، زينات) ملحقة بجمع المؤنث السالم.' },
+  // النحو 8
+  { cat: 'نحو', q: 'رُسمت الألف في كلمة "دعا" قائمة لأن:', opts: ['أصلها ياء', 'أصلها واو', 'رابعة فأكثر', 'مسبوقة بياء'], a: 1, exp: 'نعرف الأصل بالمضارع (يدعو) أو تاء الفاعل (دعوتُ)، فأصلها واو فتُكتب قائمة.' },
+  { cat: 'نحو', q: 'كُتب اسم العلم "يحيى" بالياء مع أنه سبق بياء من أجل:', opts: ['أنه اسم أعجمي', 'تمييزه عن الفعل يحيا', 'أن أصله واو', 'كراهية توالي الأمثال'], a: 1, exp: 'القاعدة العامة أن ما قبل الألف ياء تكتب قائمة (هدايا، مرايا)، ما عدا "يحيى" لتمييزه عن الفعل "يحيا".' },
+  // النحو 9
+  { cat: 'نحو', q: 'الفرق بين التاء المربوطة والهاء في آخر الكلمة أن التاء المربوطة:', opts: ['تنطق هاءً في الوصل والوقف', 'تنطق تاءً في الوصل وهاءً في الوقف', 'تنطق تاءً في الوصل والوقف', 'لا تأتي في الأسماء'], a: 1, exp: 'المربوطة تنطق تاءً عند الوصل وهاءً عند الوقف، أما الهاء فتنطق هاءً دائماً.' },
+  { cat: 'نحو', q: 'في قولنا "عمّن تتحدث؟" وُصلت كلمة:', opts: ['عن + مَن الاستفهامية', 'عن + ما الموصولة', 'عم + من', 'على + من'], a: 0, exp: 'توصل "مَن" الاستفهامية بحرفي الجر (من، عن) فتصير: ممّن وعمّن.' },
+  // النحو 10 (بدون 3، 13، 20، 21، 24 نهائياً!)
+  { cat: 'نحو', q: 'الصواب اللغوي لجملة "نجح كافة الطلاب" هو:', opts: ['نجح كافةً الطلاب', 'نجح الطلاب كافةً', 'نجح الكافة من الطلاب', 'الجملة صحيحة'], a: 1, exp: 'كلمة "كافة" حال دائماً ولا تُضاف لما بعدها، فالصواب تأخيرها: نجح الطلاب كافةً.' },
+  { cat: 'نحو', q: 'الصواب في قولنا "فلان نفذ صبره" هو:', opts: ['نفذ صبره (بالذال)', 'نفد صبره (بالدال)', 'نفض صبره', 'نفط صبره'], a: 1, exp: 'نفد بالدال معناها فني وانتهى، أما نفذ بالذال فمعناها اخترق وجاوز.' },
+  { cat: 'نحو', q: 'الصواب في: "لا أكذب قطُ" هو:', opts: ['ما كذبتُ قطُ', 'لن أكذب قطُ', 'لا أكذب قطُ (صحيحة)', 'ما كذبتُ أبداً'], a: 0, exp: '"قطُ" للماضي المنفي فقط، و"أبداً" للمستقبل المنفي فقط.' },
+  { cat: 'نحو', q: 'الصواب في تعدية الفعل "ينبغي" هو:', opts: ['ينبغي على كل طالب', 'ينبغي لكل طالب', 'ينبغي عن كل طالب', 'ينبغي من كل طالب'], a: 1, exp: 'الفعل "ينبغي" يتعدى بحرف الجر "اللام" وليس "على".' },
+  { cat: 'نحو', q: 'جمع كلمة "كُفء" بمعنى القادر المساوي هو:', opts: ['أكِفّاء (بكسر الكاف وتشديد الفاء)', 'أَكْفاء (بفتح الهمزة وسكون الكاف)', 'كافئون', 'كفاة'], a: 1, exp: 'أكِفّاء جمع كفيف (الأعمى)، أما جمع كُفء فهو أَكْفاء.' },
+  // القصة
+  { cat: 'قصة', q: 'الأديب زكريا تامر كاتب:', opts: ['مصري', 'سوري', 'عراقي', 'لبناني'], a: 1, exp: 'زكريا تامر أديب سوري ولد في دمشق عام 1931م.' },
+  { cat: 'قصة', q: 'ماذا طلب المروّض من النمر في اليوم السادس؟', opts: ['أن يقف', 'أن يقلد مواء القطط', 'أن يقلد نهيق الحمار', 'أن يأكل الحشائش'], a: 2, exp: 'في اليوم السادس طلب منه تقليد نهيق الحمار، فرفض النمر ثم انهار ونفذه في اليوم السابع.' },
+  { cat: 'قصة', q: 'علامَ يدل "التصفيق للخطبة" في قصة النمور في اليوم العاشر؟', opts: ['القوة والشجاعة', 'التملق والطاعة الشكلية', 'الحب الحقيقي', 'الحرية'], a: 1, exp: 'التصفيق لخطبة لا يفهمها النمر يرمز للنفاق والتملق والطاعة الشكلية.' },
+  { cat: 'قصة', q: 'عبارة "فصار النمر مواطناً، والقفص مدينة" ترمز إلى:', opts: ['رجوع النمر للغابة', 'تحول المجتمع كله إلى فضاء من القيود والخضوع', 'سفر النمر', 'انتصار النمر'], a: 1, exp: 'النهاية تنقل المعنى من تجربة فردية إلى واقع اجتماعي أوسع خاضع للقيود.' },
+  { cat: 'قصة', q: 'معنى كلمة "نزق" في القصة:', opts: ['الحمق والخفة والطيش', 'الهدوء والرزانة', 'الشجاعة', 'النظر بتمعن'], a: 0, exp: 'نزق معناها الحمق والخفة والطيش.' },
+  // القصيدة
+  { cat: 'قصيدة', q: 'وُلد الشاعر معروف الرصافي في بغداد عام:', opts: ['1850م', '1875م', '1908م', '1929م'], a: 1, exp: 'ولد في بغداد عام 1875م بمنطقة الرصافة ونُسب إليها.' },
+  { cat: 'قصيدة', q: 'تتلمذ معروف الرصافي في اللغة العربية وآدابها لمدة 13 سنة على يد:', opts: ['أحمد شوقي', 'محمود شكري الألوسي', 'البارودي', 'الجواهري'], a: 1, exp: 'تتلمذ على يد محمود شكري الألوسي ولازمه 13 سنة.' },
+  { cat: 'قصيدة', q: 'معنى كلمة "الإملاق" في مطلع القصيدة:', opts: ['شدة البرد', 'شدة الفقر', 'المرض', 'الحزن'], a: 1, exp: 'الإملاق هو شدة الفقر.' },
+  { cat: 'قصيدة', q: 'معنى كلمة "فلوات" في القصيدة:', opts: ['أنهار', 'صحارى (جمع فلاة)', 'جبال', 'بيوت'], a: 1, exp: 'فلوات جمع فلاة وهي الصحراء.' },
+  { cat: 'قصيدة', q: 'ألقى الرصافي قصيدة الأم المرضعة في حفل أقامته:', opts: ['المدرسة الملكية', 'جمعية حماية الأطفال ببغداد', 'مجلس النواب', 'جامعة بغداد'], a: 1, exp: 'أُلقيت في حفل جمعية حماية الأطفال ببغداد يوم الجمعة 11 يناير 1929م.' },
+  { cat: 'قصيدة', q: 'مخاطبة الشاعر للطفلة الرضيعة بلفظ "ابنتي" تجسد بوضوح:', opts: ['البعد التاريخي', 'البعد الإنساني', 'البعد الاقتصادي', 'البعد السياسي'], a: 1, exp: 'تعبر عن تماهي الشاعر مع المأساة والأبوة الإنسانية العامة.' },
+];
+
+// ==================== STATE ====================
+let state = {
+  view: 'home',
+  completed: JSON.parse(localStorage.getItem('ar_completed') || '[]'),
+  theme: localStorage.getItem('ar_theme') || 'dark',
+  quizScore: Number(localStorage.getItem('ar_quiz_best') || 0),
+  mistakeFilter: '',
+  selectedStoryDay: 0,
+  poemTab: 'bio',
+  showPoemExp: true,
+  flashDeck: 'vocab',
+  flashIdx: 0,
+  flashFlipped: false,
+  quizFilter: 'الكل',
+  quizAnswers: {},
+};
+
+function saveState() {
+  localStorage.setItem('ar_completed', JSON.stringify(state.completed));
+  localStorage.setItem('ar_theme', state.theme);
+  localStorage.setItem('ar_quiz_best', String(state.quizScore));
+}
+
+// ==================== THEME & NAV ====================
+function applyTheme() {
+  const html = document.documentElement;
+  if (state.theme === 'dark') {
+    html.classList.add('dark');
+    document.getElementById('themeIcon').textContent = '☀️';
+    document.getElementById('themeLabel').textContent = 'الوضع الفاتح';
+  } else {
+    html.classList.remove('dark');
+    document.getElementById('themeIcon').textContent = '🌙';
+    document.getElementById('themeLabel').textContent = 'الوضع الداكن';
+  }
+}
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+}
+
+function toggleSidebar(open) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (open) {
+    sb.classList.remove('translate-x-full');
+    bd.classList.remove('hidden');
+  } else {
+    sb.classList.add('translate-x-full');
+    bd.classList.add('hidden');
+  }
+}
+
+function toggleComplete(id) {
+  if (state.completed.includes(id)) {
+    state.completed = state.completed.filter(x => x !== id);
+  } else {
+    state.completed.push(id);
+  }
+  saveState();
+  renderSidebar();
+  renderMain();
+}
+
+function resetProgress() {
+  state.completed = [];
+  state.quizAnswers = {};
+  state.quizScore = 0;
+  saveState();
+  renderSidebar();
+  renderMain();
+}
+
+function goTo(viewId) {
+  state.view = viewId;
+  toggleSidebar(false);
+  document.getElementById('searchResults').classList.add('hidden');
+  renderSidebar();
+  renderMain();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getProgressPct() {
+  return Math.round((state.completed.length / TRACKABLE_IDS.length) * 100);
+}
+
+function renderSidebar() {
+  const pct = getProgressPct();
+  document.getElementById('sidebarProgressText').textContent = pct + '%';
+  document.getElementById('sidebarProgressBar').style.width = pct + '%';
+
+  const nav = document.getElementById('sidebarNav');
+  nav.innerHTML = NAV_ITEMS.map(sec => `
+    <div class="pt-2 pb-1">
+      <div class="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">${sec.group}</div>
+      <div class="space-y-0.5">
+        ${sec.items.map(it => {
+          const active = state.view === it.id;
+          const done = state.completed.includes(it.id);
+          return `
+            <button onclick="goTo('${it.id}')" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-right transition ${active ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#21262d] border border-transparent'}">
+              <span class="flex items-center gap-2 truncate">
+                ${TRACKABLE_IDS.includes(it.id) ? `<span class="w-2 h-2 rounded-full shrink-0 ${done ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'}"></span>` : ''}
+                <span class="truncate">${it.title}</span>
+              </span>
+              ${it.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${it.id === 'g10' ? 'bg-rose-500/15 text-rose-500' : 'bg-sky-500/15 text-sky-500'} shrink-0">${it.badge}</span>` : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==================== UI HELPERS ====================
+function palaceCard(place, text) {
+  return `
+    <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 mb-6">
+      <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold text-sm mb-1">
+        <span>اربطها بمكان في قصر الذاكرة:</span>
+        <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-xs">${place}</span>
+      </div>
+      <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${text}</p>
+    </div>
+  `;
+}
+
+function lessonFooter(id, prevId, nextId, nextLabel) {
+  const done = state.completed.includes(id);
+  return `
+    <div class="mt-8 pt-6 border-t border-slate-200 dark:border-[#262c36] flex flex-wrap items-center justify-between gap-3">
+      <button onclick="toggleComplete('${id}')" class="px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 ${done ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/20' : 'bg-slate-200 dark:bg-[#21262d] text-slate-800 dark:text-slate-200 hover:bg-emerald-500 hover:text-white'}">
+        <span>${done ? '✓ تم الفهم والمذاكرة' : 'علّم الدرس ده كمفهوم'}</span>
+      </button>
+      <div class="flex items-center gap-2">
+        ${prevId ? `<button onclick="goTo('${prevId}')" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-[#262c36] hover:bg-slate-100 dark:hover:bg-[#21262d]">السابق</button>` : ''}
+        ${nextId ? `<button onclick="goTo('${nextId}')" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-500 text-white hover:bg-sky-600 transition">${nextLabel || 'الدرس اللي بعده'} ←</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function box(title, body, color = 'emerald') {
+  const map = {
+    emerald: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400',
+    rose: 'border-rose-500/30 bg-rose-500/5 text-rose-600 dark:text-rose-400',
+    sky: 'border-sky-500/30 bg-sky-500/5 text-sky-600 dark:text-sky-400',
+    amber: 'border-amber-500/30 bg-amber-500/5 text-amber-600 dark:text-amber-400',
+    violet: 'border-violet-500/30 bg-violet-500/5 text-violet-600 dark:text-violet-400',
+    neutral: 'border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] text-slate-900 dark:text-white'
+  };
+  const cls = map[color] || map.neutral;
+  const [bdr, bg, txt] = cls.split(' ');
+  return `
+    <div class="rounded-2xl border ${bdr} ${bg} p-5 mb-4">
+      ${title ? `<h3 class="font-bold text-base mb-2.5 ${cls.split(' ').slice(2).join(' ')}">${title}</h3>` : ''}
+      <div class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed space-y-2">${body}</div>
+    </div>
+  `;
+}
+
+// ==================== GLOBAL SEARCH ====================
+function handleGlobalSearch(query) {
+  const q = query.trim().toLowerCase();
+  const boxEl = document.getElementById('searchResults');
+  if (!q) { boxEl.classList.add('hidden'); return; }
+
+  const hits = [];
+  NAV_ITEMS.forEach(s => s.items.forEach(it => {
+    if (it.title.toLowerCase().includes(q)) hits.push({ label: it.title, sub: s.group, go: it.id });
+  }));
+  COMMON_MISTAKES.forEach(m => {
+    if (m.wrong.includes(q) || m.right.includes(q) || m.reason.includes(q))
+      hits.push({ label: `غلط: ${m.wrong} ← ${m.right}`, sub: 'أخطاء لغوية (درس 10)', go: 'g10' });
+  });
+  POEM_VOCAB.forEach(v => {
+    if (v.w.includes(q) || v.m.includes(q))
+      hits.push({ label: `${v.w} = ${v.m}`, sub: 'معاني الأم المرضعة', go: 'poem' });
+  });
+  STORY_SYMBOLS.forEach(s => {
+    if (s.sym.includes(q) || s.meaning.includes(q))
+      hits.push({ label: `${s.sym}: ${s.meaning}`, sub: 'رموز النمور', go: 'story' });
+  });
+
+  if (!hits.length) {
+    boxEl.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">مفيش نتايج مطابقة لـ "${query}"</div>`;
+  } else {
+    boxEl.innerHTML = hits.slice(0, 12).map(h => `
+      <button onclick="goTo('${h.go}'); document.getElementById('globalSearch').value='';" class="w-full text-right p-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#21262d] transition block">
+        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${h.label}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">${h.sub}</div>
+      </button>
+    `).join('');
+  }
+  boxEl.classList.remove('hidden');
+}
+
+// ==================== VIEWS ====================
+function setHeader(title, subtitle) {
+  document.getElementById('pageTitle').textContent = title;
+  document.getElementById('pageSubtitle').textContent = subtitle;
+}
+
+function renderMain() {
+  const el = document.getElementById('appMain');
+  const views = {
+    home: renderHome,
+    palace: renderPalace,
+    g1: renderG1, g2: renderG2, g3: renderG3, g4: renderG4, g5: renderG5,
+    g6: renderG6, g7: renderG7, g8: renderG8, g9: renderG9, g10: renderG10,
+    story: renderStory,
+    poem: renderPoem,
+    flashcards: renderFlashcards,
+    quiz: renderQuiz,
+  };
+  el.innerHTML = (views[state.view] || renderHome)();
+  if (state.view === 'g3') updateHamzaHelper();
+}
+
+function renderHome() {
+  setHeader('الرئيسية — خريطة المنهج', 'كل اللي محتاجه عشان تقفّل المادة بمتعة وتركيز');
+  const pct = getProgressPct();
+  const doneCount = state.completed.length;
+  return `
+    <!-- Hero -->
+    <div class="rounded-3xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-6 sm:p-8 mb-6 relative overflow-hidden">
+      <div class="max-w-2xl">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 mb-3">منهج كامل منظم • بدون حشو ولا كرينج</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-snug">ذاكر المنهج العربي كأنك بتمشي جوه بيتك</h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
+          كل الـ 10 دروس نحو (مع تحديد الجمل الملغية بوضوح)، وقصة <strong>النمور في اليوم العاشر</strong>، وقصيدة <strong>الأم المرضعة</strong> كاملة (السيرة الذاتية، المعاني، الشرح، والأبعاد الأربعة) — مترتبين بالألوان و<strong>قصر الذاكرة</strong>.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-5">
+          <button onclick="goTo('palace')" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-600 transition">افتح قصر الذاكرة</button>
+          <button onclick="goTo('quiz')" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-[#30363d] font-bold text-sm hover:bg-slate-100 dark:hover:bg-[#21262d] transition">اختبر نفسك (${QUIZ_QUESTIONS.length} سؤال)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4">
+        <div class="text-xs text-slate-500 dark:text-slate-400">نسبة الإنجاز</div>
+        <div class="text-2xl font-extrabold text-emerald-500 mt-1">${pct}%</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">${doneCount} من ${TRACKABLE_IDS.length} درس</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4">
+        <div class="text-xs text-slate-500 dark:text-slate-400">دروس النحو</div>
+        <div class="text-2xl font-extrabold text-sky-400 mt-1">10</div>
+        <div class="text-[11px] text-rose-400 mt-0.5">ملغي في الدرس 10: 3، 13، 20، 21، 24</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4">
+        <div class="text-xs text-slate-500 dark:text-slate-400">الأدب والنصوص</div>
+        <div class="text-2xl font-extrabold text-violet-400 mt-1">2</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">النمور + الأم المرضعة</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4">
+        <div class="text-xs text-slate-500 dark:text-slate-400">أعلى درجة اختبار</div>
+        <div class="text-2xl font-extrabold text-amber-400 mt-1">${state.quizScore}</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">من ${QUIZ_QUESTIONS.length} سؤال</div>
+      </div>
+    </div>
+
+    <!-- Quick Jump Grid -->
+    <h3 class="font-bold text-base mb-3 text-slate-800 dark:text-slate-200">أقسام المنهج</h3>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="rounded-2xl border border-sky-500/30 bg-white dark:bg-[#161b22] p-5 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-sky-500">قسم النحو واللغة</span>
+          <h4 class="text-lg font-bold mt-1">الـ 10 دروس كاملة</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">أقسام الكلمة، الترقيم، الهمزة (مع أداة تفاعلية)، التوكيد، المثنى، الجمع المذكر والمؤنث، الألف اللينة، التاء ووصل الكلمات، والأخطاء اللغوية.</p>
+        </div>
+        <button onclick="goTo('g1')" class="mt-4 w-full py-2 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 text-xs font-bold hover:bg-sky-500/25 transition">ابدأ بالنحو ←</button>
+      </div>
+      <div class="rounded-2xl border border-rose-500/30 bg-white dark:bg-[#161b22] p-5 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-rose-500">قسم القصة</span>
+          <h4 class="text-lg font-bold mt-1">النمور في اليوم العاشر</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">زكريا تامر + ممر الـ 10 أيام التفاعلي + المفردات + الشخصيات + جدول الـ 8 رموز + تحليل النهاية + لمحة سريعة عن فن القصة القصيرة.</p>
+        </div>
+        <button onclick="goTo('story')" class="mt-4 w-full py-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-500/25 transition">ادخل القصة ←</button>
+      </div>
+      <div class="rounded-2xl border border-violet-500/30 bg-white dark:bg-[#161b22] p-5 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-violet-500">قسم القصيدة</span>
+          <h4 class="text-lg font-bold mt-1">الأم المرضعة — الرصافي</h4>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">الـ 4 أركان المطلوبة للحفظ: السيرة الذاتية، الـ 20 معنى، الأبيات كاملة بالشرح المصري، والأبعاد الأربعة (فني، إنساني، اجتماعي، تاريخي).</p>
+        </div>
+        <button onclick="goTo('poem')" class="mt-4 w-full py-2 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 text-xs font-bold hover:bg-violet-500/25 transition">افتح القصيدة ←</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPalace() {
+  setHeader('قصر الذاكرة التفاعلي', 'امشي جوه الأماكن دي بعقلك وقت الامتحان وهتفتكر كل قاعدة');
+  return `
+    ${box('إزاي تستخدم قصر الذاكرة؟', 'دماغنا بتفتكر <strong>الأماكن والصور والألوان</strong> أسرع بكتير من الكلام المرصوص. قسّمنا المنهج على 3 أماكن واضحة: <strong>شقة النحو (10 محطات)</strong>، <strong>ممر الـ 10 أيام في القصة</strong>، و<strong>شارع بغداد في القصيدة</strong>. اضغط على أي محطة تروح لها على طول.', 'amber')}
+
+    <h3 class="font-bold text-lg mb-3 text-slate-900 dark:text-white">أولاً: قاعة النحو (10 محطات داخل بيت/شقة)</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+      ${PALACE_ROOMS.map(r => `
+        <button onclick="goTo('${r.id}')" class="text-right rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4 hover:border-amber-500/60 transition group">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">محطة ${r.num} • ${r.place}</span>
+            <span class="text-xs ${state.completed.includes(r.id) ? 'text-emerald-500 font-bold' : 'text-slate-400'}">${state.completed.includes(r.id) ? '✓' : '←'}</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900 dark:text-white group-hover:text-amber-500 transition">${r.title}</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${r.link}</p>
+        </button>
+      `).join('')}
+    </div>
+
+    <h3 class="font-bold text-lg mb-3 text-slate-900 dark:text-white">ثانياً: غابة القصة (ممر الـ 10 أيام)</h3>
+    <div class="rounded-2xl border border-rose-500/30 bg-white dark:bg-[#161b22] p-5 mb-8">
+      <div class="flex overflow-x-auto gap-2 pb-2">
+        ${STORY_DAYS.map((d, i) => `
+          <button onclick="state.selectedStoryDay=${i}; goTo('story');" class="shrink-0 w-36 text-right p-3 rounded-xl border border-slate-200 dark:border-[#262c36] hover:border-rose-500 transition bg-slate-50 dark:bg-[#0d1117]">
+            <div class="text-xs font-extrabold text-rose-500">اليوم ${d.day}</div>
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-1">${d.title}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <h3 class="font-bold text-lg mb-3 text-slate-900 dark:text-white">ثالثاً: شارع بغداد (محطات قصيدة الأم المرضعة)</h3>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      ${[
+        { t: '1. بيت الرصافي (1875)', d: 'حي الرصافة ببغداد، والده باش جاويش، الألوسي 13 سنة، وفاته 1945 ووصيته.', tab: 'bio' },
+        { t: '2. دكان صديقه (جامع الحيدر)', d: 'الأرملة والصحن النحاس والـ 12 درهم — القصيدة كتبت بدموع عينه.', tab: 'text' },
+        { t: '3. لحظة اللقاء والعطاء', d: '20 معنى مهم + الأبيات + الشرح المصري تحت كل مقطع.', tab: 'vocab' },
+        { t: '4. حفل حماية الأطفال (1929)', d: 'الأبعاد الأربعة: فني، إنساني، اجتماعي، تاريخي.', tab: 'dims' },
+      ].map(s => `
+        <button onclick="state.poemTab='${s.tab}'; goTo('poem');" class="text-right rounded-2xl border border-violet-500/30 bg-white dark:bg-[#161b22] p-4 hover:border-violet-400 transition">
+          <div class="text-sm font-bold text-violet-600 dark:text-violet-400">${s.t}</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${s.d}</p>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ==================== GRAMMAR 1 ====================
+function renderG1() {
+  setHeader('1. أقسام الكلمة وعلامات كل قسم', 'الاسم • الفعل • الحرف');
+  return `
+    ${palaceCard('بوابة العمارة', 'أول ما تدخل من البوابة بتفرّق بين 3 أنواع داخلين: اسم (ليه يافطة واسم عيلة)، فعل (حركة وزمن)، حرف (سلك توصيل ملوش معنى لوحده).')}
+    <div class="grid md:grid-cols-3 gap-4 mb-4">
+      ${box('أولاً: الاسم (بالأزرق)', `
+        <p><strong>تعريفه:</strong> ما دل على معنى في نفسه أو حدث ولم يقترن بزمن.</p>
+        <p class="poetry-font text-center text-base font-bold text-sky-600 dark:text-sky-300 bg-sky-500/10 rounded-xl py-2">بالجر والتنوين والندا وأل<br>ومسند للاسم تمييز حصل</p>
+        <ul class="list-disc pr-4 space-y-1 text-xs">
+          <li><strong>الجر:</strong> بحرف جر، أو إضافة، أو تبعية. التوابع 4: <em>العطف والنعت والتوكيد والبدل</em>. مثال: إلى جامعةِ القاهرةِ العريقةِ.</li>
+          <li><strong>التنوين:</strong> نون ساكنة زائدة تلفظ ولا تكتب (ضمتان/فتحتان/كسرتان) مثل: هذا بيتٌ.</li>
+          <li><strong>النداء:</strong> يا آدم، يا داود، يا أرضُ.</li>
+          <li><strong>دخول (ال):</strong> الجنة، المتقون، الأنهار. بيت المتنبي: <em>الخيل والليل والبيداء تعرفني...</em></li>
+          <li><strong>الإسناد إليه:</strong> المبتدأ مسند إليه دائماً، والخبر مسند أبداً (العدلُ جميلٌ).</li>
+          <li><strong>التصغير:</strong> ضم أوله وفتح ثانيه وزيادة ياء ساكنة: رجل ← رُجَيل، بطل ← بُطَيل، عمر ← عُمَير، عبلة ← عُبَيلة.</li>
+        </ul>
+      `, 'sky')}
+      ${box('ثانياً: الفعل (بالأصفر)', `
+        <p><strong>تعريفه:</strong> ما دل على معنى في نفسه مقترن بزمن (ماضٍ، مضارع، أمر).</p>
+        <p class="poetry-font text-center text-base font-bold text-amber-600 dark:text-amber-300 bg-amber-500/10 rounded-xl py-2">بتا فعلتُ وأتت ويا افعلي<br>ونون أقبلنّ فعل ينجلي</p>
+        <ul class="list-disc pr-4 space-y-1 text-xs">
+          <li><strong>تاء الفاعل:</strong> متحركة في آخر الماضي. تكون <strong>مضمومة</strong> في: قلتُ (متكلم)، قلتم (ذكور)، قلتنّ (إناث)، قلتما (مثنى).</li>
+          <li><strong>تاء التأنيث الساكنة:</strong> آخر الماضي (كتبتْ، ذهبتْ) — فرق بينها وبين تاء الأسماء المتحركة (مسلمة) وتاء الحروف (لاتَ، رُبّت، ثمّت).</li>
+          <li><strong>ياء المخاطبة:</strong> أمر ومضارع (اكتبي، تكتبين).</li>
+          <li><strong>نون التوكيد:</strong> خفيفة (لنسفعاً) أو ثقيلة مشددة (ولينصرنّ).</li>
+          <li><strong>للمضارع خاصة:</strong> حرفا الاستقبال (السين، سوف) + حروف النفي والجزم والنصب (لم، لمّا، لا، لن، حتى، كي، كيلا).</li>
+        </ul>
+      `, 'amber')}
+      ${box('ثالثاً: الحرف (بالبنفسجي)', `
+        <p><strong>تعريفه:</strong> ما دل على معنى يظهر في غيره ولا يظهر في نفسه. <span class="text-rose-500 font-bold">جميع الحروف لا محل لها من الإعراب.</span></p>
+        <p class="font-bold mt-2">تقسيم الحروف حسب عددها:</p>
+        <ul class="list-disc pr-4 space-y-1 text-xs">
+          <li><strong>أحادية:</strong> الألف، الباء، الكاف، اللام...</li>
+          <li><strong>ثنائية:</strong> إذ، لم، أل، أم، أنْ، أو، أي، عن، في، كي، لا، لن، ما، من، هل، النون الثقيلة...</li>
+          <li><strong>ثلاثية:</strong> أجل، إذا، ألا، إلى، أما، أنّ، إنّ، أيا، بلى، ثم، ربّ، سوف، على، لات، ليت، منذ، نعم، هيا...</li>
+          <li><strong>رباعية:</strong> إلّا، ألّا، أمّا، إمّا، حتى، كأنّ، كلّا، لكنّ، لعلّ، لمّا، لولا، لوما، هلّا.</li>
+          <li><strong>خماسية:</strong> إنما، أنما.</li>
+        </ul>
+      `, 'violet')}
+    </div>
+    ${lessonFooter('g1', null, 'g2', 'علامات الترقيم')}
+  `;
+}
+
+// ==================== GRAMMAR 2 ====================
+function renderG2() {
+  setHeader('2. علامات الترقيم (الـ 10 علامات)', 'الفصل بين الأفكار وضبط المعاني ونبرة الصوت');
+  const marks = [
+    { m: '.', n: 'النقطة', t: 'وقف تام', d: 'نهاية الجملة التامة، نهاية الفقرة، نهاية المقال أو الرسالة.', ex: 'حفظ الطالب القصيدة.' },
+    { m: '،', n: 'الفصلة', t: 'وقف قصير', d: 'بين الجمل وأجزائها، بين الشرط وجوابه، بين القسم وجوابه، بعد المنادى، بين المفردات المعطوفة للتقسيم، بعد حروف الجواب (نعم،)، بعد (أما بعد،).', ex: 'إن تخلص في عملك، تحقق هدفك.' },
+    { m: '؛', n: 'الفصلة المنقوطة', t: 'وقف وسط', d: 'بين جملتين إحداهما سبب للأخرى، أو بين ركني جملة طال ركنها الأول.', ex: 'لم ينجح؛ لأنه أهمل الوقت.' },
+    { m: '-', n: 'الشرطة', t: 'فاصل', d: 'بداية ونهاية الجملة المعترضة، بين الأعداد والتفصيل، في الحوار بدل تكرار الأسماء، أو لو طالت المسافة بين المبتدأ والخبر / الشرط وجوابه.', ex: 'الصادق -ولو كان فقيراً- يثق الناس به.' },
+    { m: ':', n: 'النقطتان الرأسيتان', t: 'توضيح', d: 'بعد "قال" ومشتقاتها، بين الشيء وأقسامه، قبل الأمثلة، قبل التفصيل.', ex: 'أقسام الكلام ثلاثة: اسم، وفعل، وحرف.' },
+    { m: '؟', n: 'الاستفهام', t: 'سؤال', d: 'بعد الجملة الاستفهامية بأداة أو بدون أداة.', ex: 'أيهما أفضل: العلم أم المال؟' },
+    { m: '!', n: 'التأثر / التعجب', t: 'انفعال', d: 'التعجب، الفرح، الحزن، الدعاء، الاستغاثة، الإغراء، المدح والذم.', ex: 'ما أجمل السماء! / النار، النار!' },
+    { m: '" "', n: 'التنصيص (التضبيب)', t: 'نقل حرفي', d: 'للآيات والأحاديث والعبارات المنقولة نصاً، ولعناوين الكتب والدواوين.', ex: 'اقرأ كتاب "البخلاء" للجاحظ.' },
+    { m: '( )', n: 'القوسان', t: 'غير أساسي', d: 'الجمل الاعتراضية والتفسيرية، الأرقام، وسنوات الميلاد والوفاة.', ex: 'ابن سلام الجمحي (ت 231هـ).' },
+    { m: '...', n: 'الحذف', t: 'اختصار', d: 'للدلالة على كلام محذوف للاقتصار على الأهم أو لأنه كلام معيب.', ex: 'لا تدع يومك يمر هباء... بلا نفع.' },
+  ];
+  return `
+    ${palaceCard('إشارات الممرات', 'افتكر الممر وإشارات المرور: النقطة قف تماماً، الفصلة هدّي السرعة، الفصلة المنقوطة وقوف تشوف السبب، التعجب إنذار وانفعال.')}
+    ${box('قصة أبي الأسود الدؤلي وابنته (الفرق واضح!)', `
+      <p><span class="text-rose-500 font-bold">بدون ترقيم:</span> يا أبي ما أجمل السماء قال نجومها قالت لا يا أبي ما هذا أردت إنما أردت أن أتعجب من جمال السماء...</p>
+      <p><span class="text-emerald-500 font-bold">بالترقيم:</span> يا أبي ما أجمل السماء<strong>؟</strong> قال<strong>:</strong> "نجومها". قالت<strong>:</strong> لا يا أبي ما هذا أردت، إنما أردت أن أتعجب من جمال السماء، فقال لها<strong>:</strong> إذن قولي<strong>:</strong> ما أجمل السماء<strong>!</strong></p>
+    `, 'sky')}
+    <div class="grid sm:grid-cols-2 gap-3">
+      ${marks.map(x => `
+        <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-extrabold text-lg">${x.m}</span>
+              <span class="font-bold text-sm">${x.n}</span>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-500">${x.t}</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${x.d}</p>
+          <p class="text-xs text-sky-600 dark:text-sky-400 mt-1.5">مثال: ${x.ex}</p>
+        </div>
+      `).join('')}
+    </div>
+    ${lessonFooter('g2', 'g1', 'g3', 'قاعدة كتابة الهمزة')}
+  `;
+}
+
+// ==================== GRAMMAR 3 + INTERACTIVE HAMZA TOOL ====================
+function updateHamzaHelper() {
+  const h = document.getElementById('hamzaMove')?.value || 'fatha';
+  const p = document.getElementById('prevMove')?.value || 'sukun';
+  const out = document.getElementById('hamzaResult');
+  if (!out) return;
+  const rank = { kasra: 4, damma: 3, fatha: 2, sukun: 1 };
+  const label = { kasra: 'كسرة', damma: 'ضمة', fatha: 'فتحة', sukun: 'سكون' };
+  const seat = { kasra: 'على نبرة (ئـ)', damma: 'على واو (ؤ)', fatha: 'على ألف (أ)', sukun: 'على السطر (ء)' };
+  const winner = rank[h] >= rank[p] ? h : p;
+  out.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>الأقوى بين (${label[h]}) و(${label[p]}) هي: <strong class="text-emerald-500">${label[winner]}</strong></div>
+      <div class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">إذن تُكتب ${seat[winner]}</div>
+    </div>
+  `;
+}
+
+function renderG3() {
+  setHeader('3. قاعدة كتابة الهمزة', 'أول الكلام • المتوسطة • المتطرفة • سُلّم القوة');
+  return `
+    ${palaceCard('سلم الأدوار', 'تخيل سلّم 4 أدوار من الأقوى للأضعف: الدور الرابع (الكسرة/الياء) ← التالت (الضمة/الواو) ← التاني (الفتحة/الألف) ← الأرضي (السكون/السطر).')}
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      ${box('1. سلّم قوة الحركات + كراهية توالي الأمثال', `
+        <div class="grid grid-cols-4 gap-2 text-center text-xs font-bold mb-3">
+          <div class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500">1. كسرة<br>ياء/نبرة</div>
+          <div class="p-2 rounded-xl bg-sky-500/15 text-sky-400">2. ضمة<br>واو</div>
+          <div class="p-2 rounded-xl bg-amber-500/15 text-amber-400">3. فتحة<br>ألف</div>
+          <div class="p-2 rounded-xl bg-slate-500/15 text-slate-400">4. سكون<br>السطر</div>
+        </div>
+        <p class="text-xs"><strong>كراهية توالي الأمثال:</strong> بنحذف الواو المكررة: رؤوف ← <strong>رءوف</strong>، رؤوس ← <strong>رءوس</strong> (الراء لا تتصل بما بعدها)، كؤوس ← <strong>كئوس</strong> (الكاف تتصل فتوضع على نبرة).</p>
+      `, 'emerald')}
+      ${box('أداة سريعة للهمزة المتوسطة (جرّب بنفسك)', `
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div>
+            <label class="block text-[11px] mb-1 text-slate-400">حركة الهمزة</label>
+            <select id="hamzaMove" onchange="updateHamzaHelper()" class="w-full p-2 rounded-lg text-xs bg-slate-100 dark:bg-[#0d1117] border border-slate-300 dark:border-[#30363d]">
+              <option value="kasra">كسرة</option>
+              <option value="damma">ضمة</option>
+              <option value="fatha" selected>فتحة</option>
+              <option value="sukun">سكون</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] mb-1 text-slate-400">حركة الحرف اللي قبلها</label>
+            <select id="prevMove" onchange="updateHamzaHelper()" class="w-full p-2 rounded-lg text-xs bg-slate-100 dark:bg-[#0d1117] border border-slate-300 dark:border-[#30363d]">
+              <option value="kasra">كسرة</option>
+              <option value="damma">ضمة</option>
+              <option value="fatha">فتحة</option>
+              <option value="sukun" selected>سكون</option>
+            </select>
+          </div>
+        </div>
+        <div id="hamzaResult" class="p-3 rounded-xl bg-slate-100 dark:bg-[#0d1117] text-xs font-semibold"></div>
+      `, 'amber')}
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      ${box('2. أول الكلام: الوصل vs القطع', `
+        <p><strong class="text-sky-400">ألف الوصل (بدون همزة — تسقط في الوصل):</strong></p>
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li>أمر الثلاثي غير المهموز أوله: اجلس، انطق، اشرب.</li>
+          <li>ماضي وأمر ومصدر الخماسي والسداسي: امتحنَ/امتحنْ/امتحاناً — استخرجَ/استخرجْ/استخراجاً.</li>
+          <li>الأسماء: ابن، ابنة، اسم (ومثناها فقط)، امرؤ، امرأة، اثنان، اثنتان، ايمن الله، ايم الله.</li>
+          <li>في الحروف: (ال) التعريف فقط.</li>
+        </ul>
+        <p class="mt-2"><strong class="text-emerald-400">همزة القطع (برأس عين فوق أو تحت):</strong></p>
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li>باقي الحروف ما عدا (ال).</li>
+          <li>ماضي الثلاثي ومصدره المهموز: أكل أكلاً.</li>
+          <li>همزة المضارعة: أكتب، أستنشق.</li>
+          <li>ماضي وأمر ومصدر الرباعي: أكرمَ، أكرمْ، إكراماً.</li>
+        </ul>
+      `, 'sky')}
+      ${box('3. المتوسطة & 4. المتطرفة', `
+        <p><strong>المتوسطة:</strong> بنبص لحركتها وحركة ما قبلها ونكتبها على أقوى الحركتين: يسأل (فتحة > سكون)، سؤال (ضمة > فتحة)، فئة (كسرة > فتحة).</p>
+        <p class="text-xs text-amber-500"><strong>ملاحظة المدة:</strong> جزآن، مبدآن. لكن لتجنب تجاور ألفين نكتب: بناءان، قراءات.</p>
+        <p class="mt-2"><strong>المتطرفة (أسهل حاجة):</strong> بنبص لحركة <strong>ما قبلها فقط</strong>: قارئ (كسرة)، تكافؤ (ضمة)، بدأ (فتحة)، بطء/جزء/ضوء (سكون).</p>
+        <p class="text-xs"><strong>تنوين النصب للمتطرفة:</strong> جزءاً، ضوءاً (لا يتصل ما قبلها) — بطئاً، شيئاً، عبئاً (يتصل ما قبلها فتوضع على نبرة) — بناءً، أعباءً، قضاءً، خطأً، ملجأً (لا تزاد ألف بعدها).</p>
+      `, 'violet')}
+    </div>
+    ${lessonFooter('g3', 'g2', 'g4', 'أسلوب التوكيد')}
+  `;
+}
+
+// ==================== GRAMMAR 4 ====================
+function renderG4() {
+  setHeader('4. أسلوب التوكيد', 'لفظي ومعنوي • شروط كلا وكلتا • نماذج معربة وأبيات شعر');
+  return `
+    ${palaceCard('مرايات الصالة', 'بتبص في المراية تلاقي نسختك مكررة مرتين (توكيد لفظي)، أو تأكد إنك أنت بنفسك وعينك مش حد تاني (توكيد معنوي).')}
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      ${box('1. التوكيد اللفظي', `
+        <p>تكرار اللفظ مرتين أو ثلاثاً على الأكثر، ويكون:</p>
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li><strong>اسم:</strong> الكتابُ الكتابُ مفيدٌ.</li>
+          <li><strong>فعل:</strong> طلع طلع القمرُ.</li>
+          <li><strong>حرف:</strong> في في المحطة قطارٌ.</li>
+          <li><strong>ضمير:</strong> هو هو المجدُّ.</li>
+          <li><strong>جملة اسمية / فعلية:</strong> الماء عذب الماء عذب / زأر الأسد، زأر الأسد.</li>
+        </ul>
+      `, 'sky')}
+      ${box('2. التوكيد المعنوي', `
+        <p>الألفاظ: <strong>نفس، عين، كل، جميع، عامة، كلا، كلتا، أجمع</strong> (كلها تضاف لضمير يعود على المؤكد <span class="text-rose-500 font-bold">ما عدا أجمع</span>).</p>
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li><strong>نفس وعين:</strong> مفردة مع المفرد، وتجمعان على "أفعُل" مع المثنى والجمع (أنفسهما، أعينهم).</li>
+          <li><strong>كل وجميع وعامة:</strong> للشمول (أحب الصادقين كلهم).</li>
+          <li><strong>كلا (مذكر) وكلتا (مؤنث):</strong> يشترط اتصالهما بضمير + صحة حذفهما من الجملة. لو أضيفتا لاسم ظاهر تُعربان حركات مقدرة!</li>
+          <li><strong>أجمع:</strong> للمفرد والجمع دون المثنى، وفروعها: جمعاء (مفردة مؤنثة)، أجمعون (ذكور)، جُمَع (إناث).</li>
+        </ul>
+      `, 'emerald')}
+    </div>
+    ${box('نماذج معربة كاملة', `
+      <ul class="text-xs space-y-1.5">
+        <li><strong>جاء زيدٌ نفسه:</strong> نفسه = توكيد معنوي مرفوع بالضمة، والهاء في محل جر بالإضافة.</li>
+        <li><strong>حضر المعلمان أنفسهما:</strong> أنفسهما = توكيد معنوي مرفوع بالضمة.</li>
+        <li><strong>رجع الغائبون أجمعون:</strong> أجمعون = توكيد معنوي مرفوع بالواو (ملحق بجمع المذكر السالم).</li>
+        <li><strong>سقط الملاكمان كلاهما:</strong> كلاهما = توكيد معنوي مرفوع بالألف (ملحق بالمثنى).</li>
+        <li><strong>الأمةُ الأمةُ واحدةٌ:</strong> الأمةُ الثانية = توكيد لفظي مرفوع بالضمة.</li>
+        <li><strong>جاءت كلتا البنتين:</strong> كلتا = فاعل مرفوع بالضمة المقدرة للتعذر (مش توكيد لأنها مضافة لاسم ظاهر).</li>
+      </ul>
+    `, 'violet')}
+    ${box('شواهد شعرية على التوكيد', `
+      <div class="grid sm:grid-cols-2 gap-3 poetry-font text-sm">
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#0d1117]"><strong>حسان بن ثابت:</strong> لساني وسيفي صارمان <span class="text-emerald-500">كلاهما</span> * ويبلغ ما لا يبلغ السيف مزودي</div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#0d1117]"><strong>بشارة الخوري:</strong> نحن يا أخت على العهد الذي * قد رضعناه من المهد <span class="text-emerald-500">كلانا</span></div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#0d1117]"><strong>جميل بثينة:</strong> <span class="text-sky-400">لا لا</span> أبوح بحب بثنة إنها * أخذت عليّ مواثقاً وعهودا</div>
+        <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#0d1117]"><strong>مسكين الدارمي:</strong> <span class="text-sky-400">أخاك أخاك</span> إن من لا أخا له * كساعٍ إلى الهيجا بغير سلاح</div>
+      </div>
+    `, 'amber')}
+    ${lessonFooter('g4', 'g3', 'g5', 'المثنى والملحق به')}
+  `;
+}
+
+// ==================== GRAMMAR 5 ====================
+function renderG5() {
+  setHeader('5. المثنى والملحق بالمثنى', 'الإعراب الفرعي • تثنية المقصور والمنقوص • الملحقات الـ 4');
+  return `
+    ${palaceCard('أوضة التوأم', 'سريرين شبه بعض بالظبط: الألف فوق في الرفع، والياء تحت في النصب والجر. وعلى الكومودينو قاعدة الـ 4 ملحقات: اثنان، اثنتان، كلا، كلتا.')}
+    ${box('تعريفه وعلامات إعرابه الفرعية', `
+      <p>ما دل على اثنين أو اثنتين بزيادة ألف ونون مكسورة أو ياء ونون مكسورة. <strong>النون عوض عن التنوين في المفرد.</strong></p>
+      <p><span class="text-emerald-500 font-bold">يرفع بالألف</span> (كتب الطالبان) — <span class="text-rose-500 font-bold">ينصب ويجر بالياء</span> (كتب الطالبان الدرسين / رب المشرقين والمغربين).</p>
+    `, 'emerald')}
+    <div class="grid md:grid-cols-2 gap-4">
+      ${box('تثنية المقصور والمنقوص', `
+        <p><strong>المقصور (ألف لازمة مفتوح ما قبلها، يعرب بحركات مقدرة للتعذر):</strong></p>
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li>الألف ثالثة ← ترد لأصلها: عصا (عصوان)، هدى (هديان)، فتى (فتيان).</li>
+          <li>الألف رابعة فأكثر ← تقلب ياء دائماً: مستشفى (مستشفيان)، مصطفى (مصطفيان)، كبرى (كبريان)، أعلى (أعليان).</li>
+        </ul>
+        <p class="mt-2"><strong>المنقوص (ياء لازمة مكسور ما قبلها):</strong></p>
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li>الياء موجودة (معرّف/مضاف/منصوب): تبقى كما هي ← القاضيان / القاضيين.</li>
+          <li>الياء محذوفة (نكرة مرفوع أو مجرور): ترد الياء أولاً ← قاضٍ: قاضيان / قاضيين، داعٍ: داعيان / داعيين.</li>
+        </ul>
+      `, 'sky')}
+      ${box('الملحق بالمثنى (4 ألفاظ)', `
+        <ul class="list-disc pr-4 text-xs space-y-1.5">
+          <li><strong>اثنان، اثنتان:</strong> تعربان حسب موقعهما في الجملة بالألف رفعاً وبالياء نصباً وجراً.</li>
+          <li><strong>كلا، كلتا:</strong> تعربان توكيداً معنوياً ملحقاً بالمثنى بشرطين: (1) اتصالهما بضمير (2) لا يتأثر المعنى بحذفهما.</li>
+          <li class="text-rose-500"><strong>انتبه:</strong> لو أضيفتا لاسم ظاهر (كلتا الجنتين) تعاملان معاملة الاسم المقصور بحركات مقدرة.</li>
+        </ul>
+      `, 'violet')}
+    </div>
+    ${lessonFooter('g5', 'g4', 'g6', 'جمع المذكر السالم')}
+  `;
+}
+
+// ==================== GRAMMAR 6 ====================
+function renderG6() {
+  setHeader('6. جمع المذكر السالم وملحقاته', 'الشروط • المقصور والمنقوص • حذف النون • الـ 8 ملحقات');
+  return `
+    ${palaceCard('قاعة الرجالة (الديوان)', 'كل الرجالة لابسين كابات واو ونون (رفع) أو ياء ونون (نصب وجر). وفي ركن الضيوف قاعدين الـ 8 ملحقات!')}
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      ${box('شروطه وإعرابه', `
+        <p><strong>شروط ما يُجمع جمع مذكر سالماً:</strong> علم مذكر عاقل خالٍ من التاء والتركيب (لا نجمع طفلاً ولا سعاد ولا أسداً ولا حمزة ولا عبد الله) — أو صفة لمذكر عاقل خالية من التاء تقبل التاء أو للتفضيل (كاتب ← كاتبون).</p>
+        <p class="mt-1"><span class="text-emerald-500 font-bold">يرفع بالواو</span> (جاء المعلمون) — <span class="text-rose-500 font-bold">ينصب ويجر بالياء</span> (رأيت المهندسين / مررت بالعاملين).</p>
+        <p class="text-amber-500 text-xs font-bold mt-1">ملاحظة: تحذف النون عند الإضافة: جاء مهندسو العمارة / رأيت مهندسي العمارة.</p>
+      `, 'emerald')}
+      ${box('جمع المقصور والمنقوص مذكراً سالماً', `
+        <p><strong>المقصور:</strong> نحذف الألف ونُبقي الفتحة قبل الواو/الياء دليلاً عليها: أعلى ← <strong>أعلَوْن / أعلَيْن</strong>، مصطفى ← <strong>مصطفَوْن / مصطفَيْن</strong>.</p>
+        <p class="mt-2"><strong>المنقوص:</strong> نحذف الياء ونضم ما قبل الواو في الرفع، ونكسر ما قبل الياء في النصب والجر: قاضٍ ← <strong>قاضُون / قاضِين</strong>، محامٍ ← <strong>محامُون / محامِين</strong>.</p>
+      `, 'sky')}
+    </div>
+    ${box('الملحقات الـ 8 بجمع المذكر السالم (حفظ)', `
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-center">
+        ${['ألفاظ العقود (20-90)', 'أهلون', 'أولو (مفردها ذو)', 'عالمون', 'عليون', 'أرضون', 'السنون (أعوام)', 'بنون (مفردها ابن)'].map(x => `<div class="p-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 font-bold text-violet-600 dark:text-violet-300">${x}</div>`).join('')}
+      </div>
+    `, 'violet')}
+    ${lessonFooter('g6', 'g5', 'g7', 'جمع المؤنث السالم')}
+  `;
+}
+
+// ==================== GRAMMAR 7 ====================
+function renderG7() {
+  setHeader('7. جمع المؤنث السالم وملحقاته', 'الطرق • الاستثناءات • الإعراب • الملحقات');
+  return `
+    ${palaceCard('أوضة السيدات', 'ممنوع الفتحة تدخل الأوضة دي نهائياً! الضمة فوق للرفع، والكسرة ماسكة النصب والجر. واليافطة مكتوب عليها: أولات، عرفات، عطيات، زينات.')}
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      ${box('الطريقة والإعراب', `
+        <p>بزيادة ألف وتاء مفتوحة وحذف التاء المربوطة من المفرد (فاطمة ← فاطمات).</p>
+        <p><strong>المقصور:</strong> ثالثة ترد لأصلها (هديات، منيات، عصوات)، رابعة فأكثر تقلب ياء (ذكريات، مستشفيات).</p>
+        <p><strong>المنقوص:</strong> تبقى الياء (قاضية ← قاضيات).</p>
+        <p class="mt-2"><span class="text-emerald-500 font-bold">يرفع بالضمة</span> — <span class="text-rose-500 font-bold">ينصب بالكسرة نيابة عن الفتحة</span> — <span class="text-violet-400 font-bold">يجر بالكسرة</span>.</p>
+      `, 'emerald')}
+      ${box('الأنواع الـ 8 + الاستثناءات (مهمة)', `
+        <ul class="list-disc pr-4 text-xs space-y-1">
+          <li>علم المؤنث (مريم، فاطمة) — ما خُتم بتاء التأنيث (شجرة) <span class="text-rose-500">ويستثنى: امرأة/نساء، شاة/شياه، أمة/أمم، شفة/شفاه، ملة/ملل.</span></li>
+          <li>صفة المؤنث بالتاء (مرضعات) أو للتفضيل (فضليات).</li>
+          <li>صفة المذكر غير العاقل (جبال شاهقات) — مصغر مذكر ما لا يعقل (دريهمات، كتيبات).</li>
+          <li>ما ختم بألف تأنيث ممدودة (صحراوات) <span class="text-rose-500">ما عدا وزن فعلاء مؤنث أفعل (حمراء، كحلاء ← حُمر، كُحل).</span></li>
+          <li>غير العاقل المصدّر بابن أو ذي (بنات الصقر، ذوات القعدة) — الأسماء الأعجمية (تليفونات، كاميرات).</li>
+        </ul>
+      `, 'rose')}
+    </div>
+    ${box('الملحق بجمع المؤنث السالم', `
+      <p><strong>1. أولات (ذوات):</strong> بمعنى صاحبات (رأيت أولاتِ الفضل — منصوب بالكسرة).</p>
+      <p><strong>2. ما سُمّي بالمؤنث السالم:</strong> (اسم فتاة أو مكان) مثل: <strong>عرفات، عطيات، زينات، سعادات، عزات، أذرعات</strong>.</p>
+    `, 'violet')}
+    ${lessonFooter('g7', 'g6', 'g8', 'الألف اللينة المتطرفة')}
+  `;
+}
+
+// ==================== GRAMMAR 8 ====================
+function renderG8() {
+  setHeader('8. الألف اللينة المتطرفة (الألف المقصورة)', 'ثالثة • رابعة فأكثر • الأسماء الأعجمية');
+  return `
+    ${palaceCard('آخر الشباك / البلكونة', 'ألف في آخر الكلمة بتبص على الشارع: لو أصلها واو تقف (دعا)، لو أصلها ياء تنام على شكل ياء (رمى).')}
+    <div class="grid md:grid-cols-2 gap-4">
+      ${box('أولاً: الألف ثالثة (ننظر لأصلها)', `
+        <ul class="list-disc pr-4 text-xs space-y-1.5">
+          <li><strong>أصلها واو ← تُكتب قائمة (ا):</strong> دعا، رجا، سما.</li>
+          <li><strong>أصلها ياء ← تُكتب ياء بدون نقاط (ى):</strong> رمى، أتى، بكى، هدى.</li>
+          <li><strong>إزاي تعرف الأصل؟</strong> في الفعل (تاء الفاعل: دعوتُ/رميتُ، المضارع: يدعو/يرمي، المصدر: الدعوة/الرمي). في الاسم (التثنية أو الجمع: فتى ← فتيان).</li>
+          <li><strong>مضموم أو مكسور الأول الثلاثي:</strong> يجوز الوجهان (خطا/خطى، ربا/ربى، ضحا/ضحى).</li>
+          <li><strong>أول الكلمة أو وسطها واو ← تُكتب ياء:</strong> وعى، وفى، ورى، نوى، هوى، أوى.</li>
+        </ul>
+      `, 'emerald')}
+      ${box('ثانياً: رابعة فأكثر + العلم الأجنبي', `
+        <ul class="list-disc pr-4 text-xs space-y-1.5">
+          <li><strong>رابعة فأكثر ← تُكتب ياء (ى):</strong> مرتضى، مصطفى، منتدى.</li>
+          <li><strong>إلا إذا سبقت بياء ← تُكتب قائمة (ا):</strong> هدايا، مرايا.</li>
+          <li class="text-rose-500"><strong>استثناء مهم:</strong> اسم العلم <strong>(يحيى)</strong> يُكتب بالياء لتمييزه عن الفعل <strong>(يحيا)</strong>.</li>
+          <li><strong>العلم الأجنبي:</strong> كما جرى العرف: بالألف (فرنسا، إنجلترا، النمسا) — بالياء (موسى، كسرى، توشكى، موسيقى).</li>
+        </ul>
+      `, 'amber')}
+    </div>
+    ${lessonFooter('g8', 'g7', 'g9', 'التاء ووصل الكلمات')}
+  `;
+}
+
+// ==================== GRAMMAR 9 ====================
+function renderG9() {
+  setHeader('9. التاء في آخر الكلمة + وصل الكلمات ببعضها', 'المفتوحة والمربوطة والهاء • قواعد الوصل');
+  return `
+    ${palaceCard('باب الخروج والربط', 'وأنت خارج بتفرّق بين التاء المفتوحة الثابتة، والمربوطة اللي بتتلون، والهاء الدائمة. ومعاك مسامير الربط (حينئذ، حبذا، ممن، إنما).')}
+    <div class="grid md:grid-cols-2 gap-4">
+      ${box('التاء في آخر الكلمة والهاء', `
+        <ul class="list-disc pr-4 text-xs space-y-1.5">
+          <li><strong>التاء المفتوحة (المبسوطة):</strong> تنطق تاء عند الوقف دائماً (بنت، أخت، وقت، كتبتُ، هبات، طالبات).</li>
+          <li><strong>التاء المربوطة:</strong> تنطق هاءً عند الوقف وتاءً عند الوصل (فاطمة، امرأة، علّامة، قضاة، رماة، رواة).</li>
+          <li><strong>الهاء في آخر الكلمة:</strong> تنطق هاءً في الوقف والوصل دائماً (مياه، كتابه).</li>
+        </ul>
+      `, 'sky')}
+      ${box('وصل بعض الكلمات ببعضها', `
+        <ul class="list-disc pr-4 text-xs space-y-1.5">
+          <li><strong>ظرف + (إذْ) المنونة:</strong> حينئذٍ، يومئذٍ، عصرئذٍ، وقتئذٍ.</li>
+          <li><strong>حبّ + ذا:</strong> حبذا (مدح)، لا حبذا (ذم).</li>
+          <li><strong>(مَنْ) الاستفهامية + حروف الجر (من، عن):</strong> ممّن، عمّن.</li>
+          <li><strong>وصل (ما) غير الموصولة بما قبلها:</strong> إنما، بينما، حينما، ربما، طالما، قلما، كلما، كيفما، لكنما، مثلما، مما، عمّا، فيما.</li>
+        </ul>
+      `, 'violet')}
+    </div>
+    ${lessonFooter('g9', 'g8', 'g10', 'أخطاء لغوية وتصويبها')}
+  `;
+}
+
+// ==================== GRAMMAR 10 (EXCLUDING 3, 13, 20, 21, 24) ====================
+function renderG10() {
+  setHeader('10. أخطاء لغوية وتصويبها', 'الغلط بالأحمر ← الصح بالأخضر + السبب بالمصري الرايق');
+  const filter = state.mistakeFilter.trim().toLowerCase();
+  const list = COMMON_MISTAKES.filter(m => !filter || m.wrong.includes(filter) || m.right.includes(filter) || m.reason.includes(filter) || String(m.num) === filter);
+  return `
+    ${palaceCard('غرفة المراقبة والتصحيح', 'كاميرات بتلقط الغلط بالأحمر وتصححه بالأخضر. والكراسي أرقام 3 و13 و20 و21 و24 محطوط عليها يافطة حمراء: ملغي من الامتحان!')}
+    <div class="rounded-2xl border-2 border-rose-500/60 bg-rose-500/10 p-4 mb-5 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-rose-500 text-white font-extrabold flex items-center justify-center shrink-0">!</div>
+      <div>
+        <div class="font-extrabold text-rose-600 dark:text-rose-400 text-sm">تنبيه هام — الجمل الملغية من الدرس ده:</div>
+        <div class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">الجمل رقم: (3 و 13 و 20 و 21 و 24) غير مقررة في الامتحان ومتشالة من الكروت والاختبارات.</div>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <input type="text" placeholder="ابحث جوه الأخطاء اللغوية (مثال: نفد، بئر، 17)..." value="${state.mistakeFilter}"
+        oninput="state.mistakeFilter=this.value; renderMain();"
+        class="w-full sm:w-96 p-2.5 px-4 rounded-xl text-sm bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#262c36] focus:outline-none focus:border-emerald-500" />
+    </div>
+
+    <div class="space-y-2.5">
+      ${list.map(m => `
+        <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-200 dark:bg-[#262c36]">#${m.num}</span>
+            <span class="text-sm font-bold text-rose-500 line-through decoration-rose-500/60">${m.wrong}</span>
+            <span class="text-slate-400">←</span>
+            <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${m.right}</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pr-1">${m.reason}</p>
+        </div>
+      `).join('')}
+    </div>
+    ${lessonFooter('g10', 'g9', 'story', 'قصة النمور في اليوم العاشر')}
+  `;
+}
+
+// ==================== STORY ====================
+function renderStory() {
+  setHeader('قصة: النمور في اليوم العاشر', 'للكاتب السوري زكريا تامر • قصة قصيرة رمزية');
+  const d = STORY_DAYS[state.selectedStoryDay];
+  return `
+    ${palaceCard('غابة القصة — ممر الـ 10 أيام', 'تخيّل ممر طويل فيه 10 أبواب. في الباب الأول النمر حر وعنيد، وكل باب بتعديه بتسقط منه حاجة (الكبرياء ← الصوت ← الكرامة ← الهوية) لحد ما تفتح الباب العاشر تلاقيه بقى مواطن والقفص بقى مدينة!')}
+
+    ${box('نبذة عن الكاتب: زكريا تامر', `
+      <p>أديب سوري من أبرز كتاب القصة القصيرة وأدب الأطفال في العالم العربي. وُلد في <strong>دمشق عام 1931م</strong>، ترك المدرسة في سن الـ 13 ليساعد في إعالة أسرته وثقف نفسه ذاتياً. نشر أول نصوصه عام <strong>1957م</strong>، وعمل بوزارة الثقافة السورية وشارك في تأسيس اتحاد الكتاب العرب.</p>
+      <p><strong>أشهر مجموعاته:</strong> صهيل الجواد الأبيض (أولى مجموعاته)، ربيع في الرماد، دمشق الحرائق، النمور في اليوم العاشر، نداء نوح، الصرصر، تكسير ركب. وللأطفال: القنفذ الجبان في المدينة.</p>
+      <p><strong>جوائزه:</strong> سلطان العويس (2001)، وسام الاستحقاق السوري (2002)، ملتقى القاهرة الأول (2009)، محمود درويش للحرية والإبداع (2015).</p>
+    `, 'sky')}
+
+    <!-- Interactive 10-day timeline -->
+    <div class="rounded-2xl border border-rose-500/30 bg-white dark:bg-[#161b22] p-5 mb-5">
+      <h3 class="font-bold text-base text-rose-500 mb-3">ممر الـ 10 أيام التفاعلي (اضغط على أي يوم)</h3>
+      <div class="flex overflow-x-auto gap-2 pb-3">
+        ${STORY_DAYS.map((x, i) => `
+          <button onclick="state.selectedStoryDay=${i}; renderMain();" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition ${i === state.selectedStoryDay ? 'bg-rose-500 text-white shadow' : 'bg-slate-100 dark:bg-[#0d1117] text-slate-700 dark:text-slate-300 hover:bg-rose-500/15'}">اليوم ${x.day}</button>
+        `).join('')}
+      </div>
+      <div class="mt-2 p-4 rounded-xl bg-slate-50 dark:bg-[#0d1117] border border-slate-200 dark:border-[#262c36]">
+        <div class="text-xs font-bold text-rose-500">اليوم ${d.day}: ${d.title}</div>
+        <div class="text-sm font-bold text-amber-500 mt-1.5">"${d.quote}"</div>
+        <p class="text-sm text-slate-700 dark:text-slate-200 mt-2 leading-relaxed">${d.event}</p>
+        <div class="mt-3 text-xs font-semibold text-rose-600 dark:text-rose-400">اللي خسره النمر: ${d.loss}</div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      ${box('شرح المفردات', `
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div><strong>حدّق:</strong> نظر بتمعن</div><div><strong>يتحلقون:</strong> يقفون بشكل حلقة</div>
+          <div><strong>متعجرف:</strong> متغطرس ومتكبر</div><div><strong>نزق:</strong> الحمق والخفة والطيش</div>
+          <div><strong>مصطنعة:</strong> متكلّفة</div><div><strong>ظفر:</strong> فاز ونال وحصل</div>
+          <div><strong>الزمجرة:</strong> صوت الحيوان الغليظ</div><div><strong>الترويض:</strong> إخضاع الحيوانات</div>
+        </div>
+      `, 'amber')}
+      ${box('التحليل السريع (النوع والفكرة والنهاية)', `
+        <p class="text-xs"><strong>نوع القصة:</strong> قصة قصيرة رمزية ذات أبعاد سياسية واجتماعية.</p>
+        <p class="text-xs"><strong>الفكرة الرئيسية:</strong> نقد الاستبداد الذي يستغل الجوع والحاجة لإخضاع الإنسان تدريجياً حتى يفقد حريته وكرامته وهويته.</p>
+        <p class="text-xs"><strong>النهاية:</strong> "فصار النمر مواطناً، والقفص مدينة" — تنقل المعنى من فرد لمجتمع كامل خاضع للقيود.</p>
+        <p class="text-xs"><strong>الأساليب الفنية:</strong> الرمز، السخرية، الحوار، التكرار والتدرج، المفارقة.</p>
+      `, 'emerald')}
+    </div>
+
+    ${box('جدول أهم الرموز (8 رموز كاملة)', `
+      <div class="grid sm:grid-cols-2 gap-2 text-xs">
+        ${STORY_SYMBOLS.map(s => `<div class="p-2.5 rounded-xl bg-slate-100 dark:bg-[#0d1117]"><strong class="text-rose-500">${s.sym}:</strong> ${s.meaning}</div>`).join('')}
+      </div>
+    `, 'violet')}
+
+    <details class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-4 mb-4">
+      <summary class="font-bold text-sm cursor-pointer text-sky-500">لمحة إضافية: فن القصة القصيرة وعناصرها (من الـ PDF)</summary>
+      <div class="mt-3 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+        <p><strong>النشأة:</strong> القرن 19 على يد الروسي جوجول والأمريكي إدجار آلان بو، ثم الفرنسي موباسان (1850-1893)، ثم الروسي تشيكوف (1860). وفي الأدب العربي: محمود تيمور، يحيى حقي، محمود طاهر لاشين، يوسف إدريس، غسان كنفاني وغيرهم.</p>
+        <p><strong>عناصر البناء:</strong> الحدث (بداية/وسط/نهاية)، الشخصيات (جامدة لا تتغير، ونامية تتطور مع الأحداث)، الزمان، المكان، الحبكة (5 أنواع: متوازنة، نازلة، صاعدة، ناجحة في النهاية، مقلوبة)، الحل، الفكرة.</p>
+        <p><strong>خصائصها:</strong> الوحدة (فكرة وحدث وشخصية واحدة)، الدراما (حركة وحيوية)، التكثيف (التوجه المباشر للهدف).</p>
+      </div>
+    </details>
+    ${lessonFooter('story', 'g10', 'poem', 'قصيدة الأم المرضعة')}
+  `;
+}
+
+// ==================== POEM ====================
+function renderPoem() {
+  setHeader('قصيدة: الأم المرضعة (الأرملة المرضعة)', 'معروف الرصافي • حفظ: السيرة الذاتية + المعاني + الشرح + الأبعاد');
+  const tabs = [
+    { id: 'bio', label: '1. السيرة الذاتية' },
+    { id: 'vocab', label: '2. المعاني (20)' },
+    { id: 'text', label: '3. الأبيات والشرح' },
+    { id: 'dims', label: '4. الأبعاد الأربعة' },
+  ];
+  let content = '';
+  if (state.poemTab === 'bio') {
+    content = `
+      ${box('السيرة الذاتية للشاعر معروف الرصافي (حفظ)', `
+        <ul class="list-disc pr-4 text-xs sm:text-sm space-y-1.5">
+          <li><strong>مولده ونشأته:</strong> وُلد في <strong>بغداد عام 1875م</strong> في الجانب الشرقي بمنطقة الرصافة ونُسب إليها. والده عبد الغني بن عبد القادر بن محمود (باش جاويش في الحكومة العثمانية)، وأسرته من عشيرة الجبارين الكردية (يلبسون العمائم الخضراء دلالة على نسبهم لبني هاشم).</li>
+          <li><strong>تعليمه:</strong> الكتاتيب ← المدرسة الرشدية العسكرية ← تركها وتتلمذ على يد <strong>محمود شكري الألوسي لمدة 13 سنة</strong> في اللغة العربية وآدابها.</li>
+          <li><strong>رحلته الوظيفية:</strong> درّس حتى 1908 ← سافر إلى الأستانة (المدرسة الملكية الشاهانية، مجلة الإرشاد، مجلس المبعوثان، مدرسة الواعظين) ← دمشق والقدس 1918 ← عاد 1921 (نائب رئيس لجنة الترجمة والتعريب، جريدة الأمل، مفتش المعارف، دار المعلمين، لجنة الاصطلاحات العلمية) ← انتخب في مجلس النواب 1928 (5 مرات لمدة 8 سنوات).</li>
+          <li><strong>مؤلفاته:</strong> ديوان شعر ضخم، كتاب "على باب سجن أبي العلاء"، و"رسائل التعليقات".</li>
+          <li><strong>القومية العربية في شعره:</strong> (أ) القضاء على الاستعمار (ب) إقامة دولة عربية موحدة (ج) تحقيق العدالة الاجتماعية والاقتصادية.</li>
+          <li><strong>خصائص شعره السياسي (4):</strong> طول النفس وامتلاك ناصية التعبير، اختيار الألفاظ السهلة، القوافي والأوزان الجيدة المناسبة، الانفعالات والأحاسيس الصادقة.</li>
+          <li><strong>وفاته ووصيته:</strong> توفي <strong>1945م</strong> بمحلة السفينة بالأعظمية، ودفن بمقبرة الإمام الأعظم. وصيته: <em>"كل ما كتبته من نظم ونثر لم أجعل هدفي منه منفعتي الشخصية، وإنما قصدت به منفعة المجتمع."</em></li>
+        </ul>
+      `, 'sky')}
+    `;
+  } else if (state.poemTab === 'vocab') {
+    content = `
+      ${box('معاني المفردات كاملة (20 كلمة — حفظ)', `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
+          ${POEM_VOCAB.map(v => `
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-[#0d1117] border border-amber-500/20">
+              <div class="font-extrabold text-amber-600 dark:text-amber-400 text-sm">${v.w}</div>
+              <div class="text-slate-600 dark:text-slate-300 mt-1">${v.m}</div>
+            </div>
+          `).join('')}
+        </div>
+      `, 'amber')}
+    `;
+  } else if (state.poemTab === 'text') {
+    content = `
+      ${box('مناسبة النص والتعليق الفني', `
+        <p class="text-xs"><strong>المناسبة:</strong> ألقاها في حفل <strong>جمعية حماية الأطفال ببغداد</strong> يوم الجمعة 11 يناير 1929م. والقصة الحقيقية حدثت أمام جامع الحيدر في دكان صديقه، حين جاءت أرملة تريد رهن صحن نحاس بـ 4 دراهم لتطعم يتيميها، فلحقها الرصافي وأعطاها 12 درهماً (كل ما في جيبه) ورفض الصحن، وكتب القصيدة بدموع عينيه ليلتها.</p>
+        <p class="text-xs"><strong>التعليق الفني:</strong> تنتمي للتيار النيوكلاسيكي (عمودية من بحر البسيط وقافية موحدة) لكنها بروح حديثة واقعية. الأفعال المتتابعة (أفجعها، أوجعها، أنحلها، أضناها) ترسم إيقاعاً داخلياً موجعاً.</p>
+      `, 'emerald')}
+      <div class="flex justify-end mb-3">
+        <button onclick="state.showPoemExp=!state.showPoemExp; renderMain();" class="px-4 py-1.5 rounded-xl text-xs font-bold border border-violet-500/40 text-violet-500 hover:bg-violet-500/10">
+          ${state.showPoemExp ? 'إخفاء الشرح المصري' : 'إظهار الشرح المصري'}
+        </button>
+      </div>
+      <div class="space-y-4">
+        ${POEM_STANZAS.map((st, idx) => `
+          <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-5">
+            <div class="text-xs font-bold text-slate-400 mb-3">المقطع ${idx + 1}</div>
+            <div class="poetry-font space-y-2 text-base sm:text-lg text-slate-900 dark:text-slate-100">
+              ${st.verses.map(v => `
+                <div class="grid sm:grid-cols-2 gap-1 sm:gap-6 text-center">
+                  <div>${v[0]}</div>
+                  <div>${v[1]}</div>
+                </div>
+              `).join('')}
+            </div>
+            ${state.showPoemExp ? `<div class="mt-4 pt-3 border-t border-slate-200 dark:border-[#262c36] text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 leading-relaxed"><strong>الشرح بالمصري:</strong> ${st.exp}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (state.poemTab === 'dims') {
+    content = `
+      <div class="grid md:grid-cols-2 gap-4">
+        ${box('أولاً: البعد الفني', 'تصوير حي نابض بالحركة والحس يحوّل لحظة عابرة لمشهد درامي متكامل (الدموع، اصطكاك الأسنان، ارتجاف الجسد كالغصن)، ومزيج بين بنية القصيدة العمودية الكلاسيكية والتجديد في المضمون نحو النقد الاجتماعي الواقعي.', 'sky')}
+        ${box('ثانياً: البعد الإنساني', 'قلب شاعر يتماهى مع المعاناة حتى يذوب فيها، لا يقف متفرجاً بل يشارك وجدانياً، ويخاطب الطفلة بـ "ابنتي" مجسداً الأبوة الإنسانية العامة وأسمى صور الرحمة والتضامن.', 'violet')}
+        ${box('ثالثاً: البعد الاجتماعي', 'مرآة لواقع اجتماعي مؤلم تفضح غياب التكافل وعجز المجتمع عن رعاية الأرامل والأيتام، وتوجه نقداً صريحاً ودعوة لإصلاح أخلاقي واجتماعي لإيقاظ الضمير الجمعي.', 'emerald')}
+        ${box('رابعاً: البعد التاريخي', 'وثيقة تاريخية تعبر عن التحول الثقافي والفكري مطلع القرن العشرين في العراق (حيث الفقر والتفاوت الطبقي)، حين انتقل الشعر من مدح الحكام واللهو إلى الشعر الاجتماعي الملتزم بقضايا الناس.', 'amber')}
+      </div>
+    `;
+  }
+
+  return `
+    ${palaceCard('شارع بغداد (4 محطات)', 'بيت الرصافي ومولده ← دكان صديقه أمام جامع الحيدر ← لحظة اللقاء والعطاء ← حفل جمعية حماية الأطفال والأبعاد الأربعة.')}
+    <div class="flex flex-wrap gap-2 mb-5">
+      ${tabs.map(t => `
+        <button onclick="state.poemTab='${t.id}'; renderMain();" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${state.poemTab === t.id ? 'bg-violet-500 text-white shadow' : 'bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#262c36] hover:border-violet-500/50'}">${t.label}</button>
+      `).join('')}
+    </div>
+    ${content}
+    ${lessonFooter('poem', 'story', 'flashcards', 'الكروت السريعة')}
+  `;
+}
+
+// ==================== FLASHCARDS ====================
+function renderFlashcards() {
+  setHeader('الكروت السريعة (Flashcards)', 'اضغط على الكارت عشان تقلبه وتحفظ أسرع');
+  const decks = [
+    { id: 'vocab', label: 'معاني القصيدة (20)' },
+    { id: 'dimensions', label: 'أبعاد القصيدة (4)' },
+    { id: 'symbols', label: 'رموز القصة (8)' },
+    { id: 'attachments', label: 'ملحقات النحو (3)' },
+    { id: 'mistakes', label: 'أخطاء لغوية (مقرر)' },
+  ];
+  const cards = FLASHCARD_DECKS[state.flashDeck];
+  const card = cards[state.flashIdx % cards.length];
+  return `
+    <div class="flex flex-wrap gap-2 mb-6">
+      ${decks.map(d => `
+        <button onclick="state.flashDeck='${d.id}'; state.flashIdx=0; state.flashFlipped=false; renderMain();" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${state.flashDeck === d.id ? 'bg-amber-500 text-white' : 'bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#262c36]'}">${d.label}</button>
+      `).join('')}
+    </div>
+
+    <div class="max-w-xl mx-auto">
+      <div class="text-center text-xs text-slate-500 mb-3">كارت ${(state.flashIdx % cards.length) + 1} من ${cards.length}</div>
+      <div class="perspective cursor-pointer h-64" onclick="state.flashFlipped=!state.flashFlipped; renderMain();">
+        <div class="flip-inner w-full h-full ${state.flashFlipped ? 'flipped' : ''}">
+          <div class="flip-front absolute inset-0 rounded-3xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-8 flex flex-col items-center justify-center text-center shadow-lg">
+            <span class="text-[11px] font-bold text-amber-500 mb-3">${card.tag}</span>
+            <div class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">${card.front}</div>
+            <span class="text-xs text-slate-400 mt-5">اضغط للقلب ↻</span>
+          </div>
+          <div class="flip-back absolute inset-0 rounded-3xl border-2 border-emerald-500/50 bg-emerald-500/10 p-8 flex flex-col items-center justify-center text-center shadow-lg">
+            <span class="text-[11px] font-bold text-emerald-500 mb-2">الإجابة</span>
+            <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white whitespace-pre-line leading-relaxed">${card.back}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 mt-5">
+        <button onclick="state.flashIdx=(state.flashIdx - 1 + ${cards.length}) % ${cards.length}; state.flashFlipped=false; renderMain();" class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#262c36] font-bold text-sm hover:bg-slate-100 dark:hover:bg-[#21262d]">السابق</button>
+        <button onclick="state.flashFlipped=!state.flashFlipped; renderMain();" class="px-5 py-2.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-sm">اقلب الكارت</button>
+        <button onclick="state.flashIdx=(state.flashIdx + 1) % ${cards.length}; state.flashFlipped=false; renderMain();" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-600">التالي ←</button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== QUIZ ====================
+function answerQuiz(qIdx, optIdx) {
+  if (state.quizAnswers[qIdx] !== undefined) return;
+  state.quizAnswers[qIdx] = optIdx;
+  const correctCount = Object.entries(state.quizAnswers).filter(([i, o]) => QUIZ_QUESTIONS[i].a === o).length;
+  if (correctCount > state.quizScore) {
+    state.quizScore = correctCount;
+    saveState();
+  }
+  renderMain();
+}
+
+function renderQuiz() {
+  setHeader('بنك الأسئلة التفاعلي', 'أسئلة على الـ 10 دروس نحو (بدون الملغي) + القصة + القصيدة');
+  const cats = ['الكل', 'نحو', 'قصة', 'قصيدة'];
+  const filtered = QUIZ_QUESTIONS.map((q, i) => ({ ...q, idx: i })).filter(q => state.quizFilter === 'الكل' || q.cat === state.quizFilter);
+  const answeredCount = Object.keys(state.quizAnswers).length;
+  const rightCount = Object.entries(state.quizAnswers).filter(([i, o]) => QUIZ_QUESTIONS[i].a === o).length;
+
+  return `
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2">
+        ${cats.map(c => `
+          <button onclick="state.quizFilter='${c}'; renderMain();" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${state.quizFilter === c ? 'bg-sky-500 text-white' : 'bg-white dark:bg-[#161b22] border border-slate-200 dark:border-[#262c36]'}">${c}</button>
+        `).join('')}
+      </div>
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <span class="text-emerald-500">صح: ${rightCount} / ${answeredCount}</span>
+        <button onclick="state.quizAnswers={}; renderMain();" class="text-rose-500 hover:underline">إعادة المحاولة</button>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      ${filtered.map((q, displayIdx) => {
+        const chosen = state.quizAnswers[q.idx];
+        const isDone = chosen !== undefined;
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-[#262c36] bg-white dark:bg-[#161b22] p-5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-500">${q.cat}</span>
+              <span class="text-xs text-slate-400">سؤال ${displayIdx + 1}</span>
+            </div>
+            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-3">${q.q}</div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              ${q.opts.map((opt, oi) => {
+                let cls = 'border-slate-200 dark:border-[#262c36] hover:border-sky-400';
+                if (isDone) {
+                  if (oi === q.a) cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold';
+                  else if (oi === chosen) cls = 'border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-400';
+                }
+                return `<button onclick="answerQuiz(${q.idx}, ${oi})" class="text-right p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${isDone ? `<div class="mt-3 p-3 rounded-xl text-xs ${chosen === q.a ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'}"><strong>${chosen === q.a ? 'إجابة صح!' : 'مش دي الإجابة الصح:'}</strong> ${q.exp}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ==================== INIT ====================
+applyTheme();
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
